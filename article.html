@@ -275,6 +275,15 @@ footer {
     line-height: 1.85;
   }
 }
+
+/* EDITORIAL TYPOGRAPHY UPGRADE */
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{font-family:Arial,Helvetica,sans-serif}
+h1{font-weight:800;letter-spacing:-.8px;line-height:1.14}
+.content{font-size:18px;line-height:1.85;color:var(--article-body-color);font-weight:400}
+.excerpt{font-size:19px;line-height:1.75;font-weight:600}
+.meta,.category{font-weight:700}
+strong,b{font-weight:800}
 </style>
 </head>
 
@@ -306,6 +315,16 @@ const db = window.supabase.createClient(
 const articleId = new URLSearchParams(
   window.location.search
 ).get("id");
+
+function getReaderId(){
+  const key="pcm_reader_id_v1";let id=localStorage.getItem(key);
+  if(!id){id=crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)});localStorage.setItem(key,id);}
+  return id;
+}
+async function trackArticleVisit(){
+  try{await db.rpc("record_public_visit",{p_visitor_id:getReaderId(),p_path:location.pathname,p_article_id:articleId?String(articleId):null});}
+  catch(e){console.warn("Readership tracking is not installed yet:",e.message);}
+}
 
 function safe(value) {
   return String(value || "").replace(/[&<>"']/g, c => ({
@@ -464,6 +483,8 @@ async function loadArticle() {
 
   document.title =
     (data.title || "Article") + " | People's Choice Magazine";
+
+  trackArticleVisit();
 }
 
 loadArticle();
