@@ -921,6 +921,21 @@ nav a { font-size:var(--design-nav-size); }
 .chart-trend.new{color:var(--chart-studio-trend-new);border:1px solid currentColor}
 @media(max-width:700px){#music-chart .chart-grid{grid-template-columns:1fr}}
 
+
+/* EDITORIAL TYPOGRAPHY UPGRADE */
+html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { font-family: Arial, Helvetica, sans-serif; }
+.section-title, .hero h1, .news-info h3, .top-story a, .chart-title, .video-title {
+  font-weight: 800; text-rendering: optimizeLegibility; letter-spacing: -0.35px;
+}
+.hero h1 { font-size: clamp(30px, 4.2vw, 48px); line-height: 1.12; }
+.news-info h3 { font-size: 19px; line-height: 1.3; }
+.news-info p { color: #343434; font-size: 15px; line-height: 1.7; }
+.section-title { font-size: 20px; letter-spacing: .1px; }
+nav a { font-weight: 800; letter-spacing: .35px; }
+/* Small public readership line */
+.reader-counter { max-width:1250px; margin:0 auto 18px; padding:0 18px; text-align:right; color:#555; font-size:12px; font-weight:700; }
+.reader-counter strong { color:var(--pink); font-size:14px; }
 </style>  </head>  <body>  <div class="topbar" id="site-topbar">  
 Your Voice. Your Stories. Your Choice.  
 </div>  <header class="masthead">  
@@ -994,7 +1009,8 @@ Discover local content creators, comedy skits, entertainment videos and emerging
 Email Our Editorial Team  
 </a>  
 </p>  
-</section>  <footer id="site-footer">  
+</section>  <div class="reader-counter" aria-live="polite">READERS: <strong id="public-reader-count">Loading…</strong></div>
+<footer id="site-footer">  
 © 2026 People's Choice Magazine. All Rights Reserved.  
 </footer>  <script>  
 "use strict";  
@@ -1046,6 +1062,25 @@ function safeImage(v) {
     :fallbackImage;  
 }  
   
+/* PRIVACY-FRIENDLY READERSHIP TRACKING */
+function getReaderId(){
+  const key="pcm_reader_id_v1";
+  let id=localStorage.getItem(key);
+  if(!id){id=(crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)}));localStorage.setItem(key,id);}
+  return id;
+}
+async function trackMagazineVisit(articleId=null){
+  try{
+    await db.rpc("record_public_visit",{p_visitor_id:getReaderId(),p_path:location.pathname,p_article_id:articleId?String(articleId):null});
+  }catch(e){console.warn("Readership tracking is not installed yet:",e.message);}
+}
+async function loadPublicReaderCount(){
+  try{const {data,error}=await db.rpc("get_public_reader_count");if(error)throw error;
+    const n=Number(data?.total_readers??data??0);const el=$("public-reader-count");if(el)el.textContent=n.toLocaleString();
+  }catch(e){const el=$("public-reader-count");if(el)el.textContent="—";}
+}
+trackMagazineVisit(null);loadPublicReaderCount();
+
 /* SHARE LINKS */  
   
 const SITE_ORIGIN="https://peopleschoicemagazine.co.zw";  
