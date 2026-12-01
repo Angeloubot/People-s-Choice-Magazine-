@@ -80,6 +80,12 @@ main{padding:10px}
 .screenshot-card{grid-template-columns:1fr}
 .screenshot-card img{max-height:220px}
 }
+
+/* CLEAR EDITORIAL ADMIN TYPOGRAPHY */
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h2,h3,.stat strong{font-weight:800;letter-spacing:-.25px}
+label,button{font-weight:800}
+.help{line-height:1.65}
 </style>
 </head>
 
@@ -457,6 +463,7 @@ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.
 function switchTab(name){
 document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));
 document.querySelectorAll("#adminNav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));
+if(name==="analytics"&&typeof loadAnalytics==="function")loadAnalytics();
 }
 $("adminNav").addEventListener("click",e=>{
 const b=e.target.closest("[data-tab]");
@@ -1176,43 +1183,61 @@ video_template:$("videoTemplate").value
 
 /* ANALYTICS */
 $("tab-analytics").innerHTML=`
-<h2>Website Analytics</h2>
-<p class="help">Article view statistics will appear here after view tracking is installed on the public website.</p>
+<h2>Readership Studio</h2>
+<p class="help">Verified readership from visitors recorded on the public website. A reader is counted once per browser profile; page views include repeat visits.</p>
 <div class="stats">
-<div class="stat"><strong id="analyticsViews">0</strong><small>Article Views</small></div>
-<div class="stat"><strong id="analyticsArticles">0</strong><small>Articles Published</small></div>
-<div class="stat"><strong id="analyticsPopular">-</strong><small>Most Viewed Article</small></div>
+ <div class="stat"><strong id="analyticsReaders">0</strong><small>Unique Readers · All Time</small></div>
+ <div class="stat"><strong id="analyticsViews">0</strong><small>Page Views · Last 31 Days</small></div>
+ <div class="stat"><strong id="analyticsToday">0</strong><small>Readers Today</small></div>
+ <div class="stat"><strong id="analyticsMonth">0</strong><small>Readers This Month</small></div>
+ <div class="stat"><strong id="analyticsArticles">0</strong><small>Published Articles</small></div>
+ <div class="stat"><strong id="analyticsPopular">-</strong><small>Most Read Article</small></div>
 </div>
-<button id="refreshAnalytics">Refresh Analytics</button>
+<button id="refreshAnalytics">Refresh Readership</button>
 <div id="analyticsMessage" class="notice hidden"></div>
-<h3>Popular Articles</h3><div id="popularArticles"></div>`;
+<h3>Most Read Articles</h3><div id="popularArticles"></div>
+<p class="help">Unique readers are based on a random browser identifier stored locally. They are not deduplicated across different devices or browsers.</p>`;
 
 async function loadAnalytics(){
-if(currentRole!=="admin")return;
-$("popularArticles").textContent="Loading analytics...";
-try{
-const {data,error}=await db.from("article_views").select("article_id");
-if(error)throw error;
-const counts={};(data||[]).forEach(v=>counts[v.article_id]=(counts[v.article_id]||0)+1);
-const ranked=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
-$("analyticsViews").textContent=(data||[]).length;
-$("analyticsArticles").textContent=articles.filter(a=>a.status==="published").length;
-const popular=articles.find(a=>a.id===ranked[0]?.[0]);
-$("analyticsPopular").textContent=popular?popular.title.slice(0,20):"-";
-$("popularArticles").innerHTML="";
-if(!ranked.length){$("popularArticles").textContent="No article views recorded yet.";return;}
-ranked.forEach(([id,count],index)=>{
-const article=articles.find(a=>a.id===id);if(!article)return;
-const div=document.createElement("div");div.className="item";
-const title=document.createElement("strong");title.textContent=(index+1)+". "+article.title;
-const views=document.createElement("p");views.textContent=count+" views";
-div.append(title,views);$("popularArticles").append(div);
-});
-msg("analyticsMessage","Analytics loaded.");
-}catch(err){
-$("popularArticles").textContent="Analytics are not available yet.";
-msg("analyticsMessage","Analytics table not found or access denied. Install the analytics database code before using this feature.",true);
-}
+ if(currentRole!=="admin")return;
+ $("popularArticles").textContent="Loading readership data…";
+ try{
+  const since=new Date();since.setDate(since.getDate()-31);
+  const {data,error}=await db.from("website_visits").select("visitor_id,article_id,created_at,path").gte("created_at",since.toISOString()).order("created_at",{ascending:false}).limit(20000);
+  if(error)throw error;
+  const rows=data||[];
+  const today=new Date();today.setHours(0,0,0,0);
+  const monthStart=new Date();monthStart.setDate(1);monthStart.setHours(0,0,0,0);
+  const todayRows=rows.filter(r=>new Date(r.created_at)>=today);
+  const monthRows=rows.filter(r=>new Date(r.created_at)>=monthStart);
+  const unique=arr=>new Set(arr.map(r=>r.visitor_id)).size;
+  $("analyticsViews").textContent=rows.length.toLocaleString();
+  $("analyticsToday").textContent=unique(todayRows).toLocaleString();
+  $("analyticsMonth").textContent=unique(monthRows).toLocaleString();
+  $("analyticsArticles").textContent=articles.filter(a=>a.status==="published").length;
+  // Lifetime unique readers are returned by the safe public aggregate RPC.
+  const {data:publicStats,error:statsError}=await db.rpc("get_public_reader_count");
+  if(statsError)throw statsError;
+  const lifetime=Number(publicStats?.total_readers??publicStats??0);
+  $("analyticsReaders").textContent=lifetime.toLocaleString();
+  const counts={};rows.forEach(r=>{if(r.article_id)counts[r.article_id]=(counts[r.article_id]||0)+1;});
+  const ranked=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const popular=articles.find(a=>String(a.id)===String(ranked[0]?.[0]));
+  $("analyticsPopular").textContent=popular?popular.title:"—";
+  $("popularArticles").innerHTML="";
+  const articleRows=ranked.map(([id,count])=>({article:articles.find(a=>String(a.id)===String(id)),count})).filter(x=>x.article);
+  if(!articleRows.length){$("popularArticles").textContent="No article readership recorded yet. New visits will appear after the SQL setup and website deployment.";}
+  articleRows.slice(0,15).forEach((item,index)=>{
+   const div=document.createElement("div");div.className="item";
+   const title=document.createElement("strong");title.textContent=(index+1)+". "+item.article.title;
+   const views=document.createElement("p");views.textContent=item.count.toLocaleString()+" article views in the last 31 days";
+   div.append(title,views);$("popularArticles").append(div);
+  });
+  msg("analyticsMessage","Readership data refreshed.");
+ }catch(err){
+  console.error("Readership analytics:",err);$("popularArticles").textContent="Readership analytics are not connected yet.";
+  msg("analyticsMessage","Run the supplied readership-analytics.sql in Supabase SQL Editor, then publish the updated homepage and article page. Details: "+(err.message||"Unknown error"),true);
+ }
 }
 $("refreshAnalytics").onclick=loadAnalytics;
 
