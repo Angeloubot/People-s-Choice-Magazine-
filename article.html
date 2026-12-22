@@ -42,8 +42,6 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* HEADER */
-
 header {
   background: #fff;
   padding: 24px 5%;
@@ -68,8 +66,6 @@ header p {
   margin-top: 6px;
 }
 
-/* NAVIGATION */
-
 nav {
   background: var(--dark);
   padding: 15px;
@@ -84,16 +80,12 @@ nav a {
   letter-spacing: 0.4px;
 }
 
-/* ARTICLE CONTAINER */
-
 .container {
   max-width: 900px;
   margin: 35px auto;
   padding: 36px;
   background: var(--article-card-bg);
 }
-
-/* ARTICLE CATEGORY */
 
 .category {
   color: var(--article-category-color);
@@ -103,8 +95,6 @@ nav a {
   letter-spacing: 1px;
   margin-bottom: 12px;
 }
-
-/* HEADLINE */
 
 h1 {
   font-family: Georgia, "Times New Roman", serif;
@@ -116,16 +106,12 @@ h1 {
   color: var(--article-headline-color);
 }
 
-/* AUTHOR AND DATE */
-
 .meta {
   color: var(--article-meta-color);
   font-size: 14px;
   line-height: 1.7;
   margin-bottom: 24px;
 }
-
-/* FEATURED IMAGE */
 
 .featured {
   display: block;
@@ -138,8 +124,6 @@ h1 {
   background: #f1f1f1;
 }
 
-/* ARTICLE SUMMARY */
-
 .excerpt {
   font-family: Arial, Helvetica, sans-serif;
   font-size: 21px;
@@ -148,8 +132,6 @@ h1 {
   color: var(--article-excerpt-color);
   margin-bottom: 28px;
 }
-
-/* ARTICLE BODY */
 
 .content {
   font-family: Arial, Helvetica, sans-serif;
@@ -160,8 +142,6 @@ h1 {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-
-/* SHARING */
 
 .share {
   margin-top: 40px;
@@ -190,8 +170,6 @@ h1 {
   opacity: 0.85;
 }
 
-/* FOOTER */
-
 footer {
   background: var(--dark);
   color: white;
@@ -199,8 +177,6 @@ footer {
   padding: 25px 15px;
   font-size: 12px;
 }
-
-/* ERROR / LOADING */
 
 .error {
   padding: 40px 20px;
@@ -214,10 +190,7 @@ footer {
   color: #777;
 }
 
-/* MOBILE */
-
 @media (max-width: 600px) {
-
   header {
     padding: 20px 12px;
   }
@@ -259,8 +232,6 @@ footer {
   }
 }
 
-/* SMALL PHONES */
-
 @media (max-width: 360px) {
   .container {
     padding: 20px 15px;
@@ -277,13 +248,42 @@ footer {
 }
 
 /* EDITORIAL TYPOGRAPHY UPGRADE */
-html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-body{font-family:Arial,Helvetica,sans-serif}
-h1{font-weight:800;letter-spacing:-.8px;line-height:1.14}
-.content{font-size:18px;line-height:1.85;color:var(--article-body-color);font-weight:400}
-.excerpt{font-size:19px;line-height:1.75;font-weight:600}
-.meta,.category{font-weight:700}
-strong,b{font-weight:800}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+h1 {
+  font-weight: 800;
+  letter-spacing: -.8px;
+  line-height: 1.14;
+}
+
+.content {
+  font-size: 18px;
+  line-height: 1.85;
+  color: var(--article-body-color);
+  font-weight: 400;
+}
+
+.excerpt {
+  font-size: 19px;
+  line-height: 1.75;
+  font-weight: 600;
+}
+
+.meta, .category {
+  font-weight: 700;
+}
+
+strong, b {
+  font-weight: 800;
+}
 </style>
 </head>
 
@@ -316,14 +316,49 @@ const articleId = new URLSearchParams(
   window.location.search
 ).get("id");
 
-function getReaderId(){
-  const key="pcm_reader_id_v1";let id=localStorage.getItem(key);
-  if(!id){id=crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)});localStorage.setItem(key,id);}
+/* GENERATE THE SAME SLUG FORMAT AS THE SOCIAL PREVIEW GENERATOR */
+
+function makeShareSlug(value) {
+  return String(value || "content")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 70) || "content";
+}
+
+function getReaderId() {
+  const key = "pcm_reader_id_v1";
+  let id = localStorage.getItem(key);
+
+  if (!id) {
+    id = crypto.randomUUID
+      ? crypto.randomUUID()
+      : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+          const r = Math.random() * 16 | 0;
+          return (c === "x" ? r : (r & 3 | 8)).toString(16);
+        });
+
+    localStorage.setItem(key, id);
+  }
+
   return id;
 }
-async function trackArticleVisit(){
-  try{await db.rpc("record_public_visit",{p_visitor_id:getReaderId(),p_path:location.pathname,p_article_id:articleId?String(articleId):null});}
-  catch(e){console.warn("Readership tracking is not installed yet:",e.message);}
+
+async function trackArticleVisit() {
+  try {
+    await db.rpc("record_public_visit", {
+      p_visitor_id: getReaderId(),
+      p_path: location.pathname,
+      p_article_id: articleId ? String(articleId) : null
+    });
+  } catch (e) {
+    console.warn(
+      "Readership tracking is not installed yet:",
+      e.message
+    );
+  }
 }
 
 function safe(value) {
@@ -359,27 +394,48 @@ async function loadArticle() {
   }
 
   /* LOAD DESIGN STUDIO ARTICLE PAGE STYLING */
-  const {data:siteData,error:siteError}=await db.from("site_settings")
-    .select("settings").eq("id","main").maybeSingle();
-  if(!siteError&&siteData?.settings){
-    const s=siteData.settings;
-    const root=document.documentElement;
-    const colours={
-      ds_article_bg:"--article-page-bg",
-      ds_article_card:"--article-card-bg",
-      ds_article_headline_color:"--article-headline-color",
-      ds_article_body_color:"--article-body-color",
-      ds_article_excerpt_color:"--article-excerpt-color",
-      ds_article_category_color:"--article-category-color",
-      ds_article_meta_color:"--article-meta-color",
-      ds_article_accent:"--article-accent"
+
+  const {
+    data: siteData,
+    error: siteError
+  } = await db
+    .from("site_settings")
+    .select("settings")
+    .eq("id", "main")
+    .maybeSingle();
+
+  if (!siteError && siteData?.settings) {
+    const s = siteData.settings;
+    const root = document.documentElement;
+
+    const colours = {
+      ds_article_bg: "--article-page-bg",
+      ds_article_card: "--article-card-bg",
+      ds_article_headline_color: "--article-headline-color",
+      ds_article_body_color: "--article-body-color",
+      ds_article_excerpt_color: "--article-excerpt-color",
+      ds_article_category_color: "--article-category-color",
+      ds_article_meta_color: "--article-meta-color",
+      ds_article_accent: "--article-accent"
     };
-    Object.entries(colours).forEach(([key,variable])=>{
-      if(typeof s[key]==="string"&&/^#[0-9a-f]{6}$/i.test(s[key]))
-        root.style.setProperty(variable,s[key]);
+
+    Object.entries(colours).forEach(([key, variable]) => {
+      if (
+        typeof s[key] === "string" &&
+        /^#[0-9a-f]{6}$/i.test(s[key])
+      ) {
+        root.style.setProperty(variable, s[key]);
+      }
     });
-    if(["400","700"].includes(String(s.ds_article_headline_bold||"700")))
-      root.style.setProperty("--article-headline-weight",String(s.ds_article_headline_bold||"700"));
+
+    if (["400", "700"].includes(
+      String(s.ds_article_headline_bold || "700")
+    )) {
+      root.style.setProperty(
+        "--article-headline-weight",
+        String(s.ds_article_headline_bold || "700")
+      );
+    }
   }
 
   /* GET JOURNALIST NAME */
@@ -387,7 +443,10 @@ async function loadArticle() {
   let journalistName = "";
 
   if (data.journalist_id) {
-    const { data: journalist, error: journalistError } = await db
+    const {
+      data: journalist,
+      error: journalistError
+    } = await db
       .from("journalists")
       .select("name")
       .eq("id", data.journalist_id)
@@ -422,7 +481,12 @@ async function loadArticle() {
       })
     : "";
 
-  const url = window.location.href;
+  /* WHATSAPP AND FACEBOOK SOCIAL PREVIEW URL */
+
+  const shareSlug = makeShareSlug(data.title || "content");
+
+  const url =
+    `https://peopleschoicemagazine.co.zw/share/article/${shareSlug}-${data.id}/`;
 
   /* DISPLAY ARTICLE */
 
