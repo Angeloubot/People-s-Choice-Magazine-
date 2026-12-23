@@ -1,1 +1,75 @@
 
+name: Generate social preview pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "article.html"
+      - "journalist.html"
+      - "admin.html"
+      - "scripts/generate-social-previews.js"
+      - ".github/workflows/social-previews.yml"
+
+  workflow_dispatch:
+
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: social-previews-main
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    name: Generate and publish sharing pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Generate social preview pages
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ]; then
+            echo "::error::Missing repository secret SUPABASE_URL"
+            exit 1
+          fi
+
+          if [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::Missing repository secret SUPABASE_PUBLISHABLE_KEY"
+            exit 1
+          fi
+
+          node scripts/generate-social-previews.js
+
+      - name: Commit generated sharing pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add share/
+
+          if git diff --cached --quiet; then
+            echo "No social preview changes to publish."
+            exit 0
+          fi
+
+          git commit -m "Refresh social preview pages"
+          git push origin HEAD:main
