@@ -724,11 +724,7 @@ $("loginForm").onsubmit=async e=>{
         console.error(err);
     }
 };
-e.preventDefault();$("loginMessage").textContent="Signing in...";
-const {error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});
-if(error){$("loginMessage").textContent=error.message;return;}
-await startDashboard();
-};
+
 $("logout").onclick=async()=>{await db.auth.signOut();location.reload();};
 
 async function startDashboard(){
