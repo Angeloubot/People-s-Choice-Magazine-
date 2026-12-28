@@ -1,21 +1,12 @@
-
 /* People's Choice Magazine — Newspaper Studio
-   Edition-only design controls.
-   Live preview and matching print/PDF layout.
-*/
+   Edition-only design controls. Does not modify Supabase article records. */
 (function () {
   'use strict';
 
   const $ = id => document.getElementById(id);
-
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
-
   const STORAGE_KEY = 'pcm_newspaper_studio_design_v2';
 
   const defaults = {
@@ -25,6 +16,7 @@
     paper: '#ffffff',
     mastBg: '#171717',
     mastText: '#ffffff',
+    mastTagline: '#ffffff',
     accent: '#e7549b',
     headline: '#171717',
     body: '#292929',
@@ -77,7 +69,6 @@
 
   function selectedArticle() {
     const select = $('newspaperArticle');
-
     if (!select || !select.value) return null;
 
     return getArticles().find(
@@ -89,11 +80,9 @@
     if ($('pcmNewspaperStudioStyles')) return;
 
     const style = document.createElement('style');
-
     style.id = 'pcmNewspaperStudioStyles';
 
     style.textContent = `
-
       #npDesignPanel {
         border:1px solid #e5e5e5;
         border-radius:9px;
@@ -125,7 +114,6 @@
         margin:5px 0 10px;
         padding:9px;
         min-width:0;
-        max-width:100%;
       }
 
       #npDesignPanel input[type=color] {
@@ -167,6 +155,7 @@
         --pcm-paper:#fff;
         --pcm-mast-bg:#171717;
         --pcm-mast-text:#fff;
+        --pcm-mast-tagline:#fff;
         --pcm-accent:#e7549b;
         --pcm-head:#171717;
         --pcm-body:#292929;
@@ -216,7 +205,7 @@
         font:700 9px/1.4 Arial,sans-serif;
         letter-spacing:2px;
         margin-top:7px;
-        color:var(--pcm-mast-text);
+        color:var(--pcm-mast-tagline);
       }
 
       .pcm-meta {
@@ -319,8 +308,8 @@
       }
 
       @media(max-width:700px) {
-        #npDesignPanel .np-control-grid {
-          grid-template-columns:repeat(2,minmax(0,1fr));
+        .np-control-grid {
+          grid-template-columns:repeat(2,minmax(0,1fr))!important;
         }
 
         .pcm-paper {
@@ -329,13 +318,13 @@
       }
 
       @media print {
-
         @page {
-          size:A4 portrait;
+          size:var(--pcm-page-size,A4) portrait;
           margin:0;
         }
 
-        html,body {
+        html,
+        body {
           margin:0!important;
           padding:0!important;
           background:#fff!important;
@@ -370,28 +359,23 @@
     document.head.appendChild(style);
   }
 
-  function control(id,label,html) {
-    return `<div>
-      <label for="${id}">${label}</label>
-      ${html}
-    </div>`;
+  function control(id, label, html) {
+    return `<div><label for="${id}">${label}</label>${html}</div>`;
   }
 
   function addDesignPanel() {
-    const tab=$('tab-newspaper');
+    const tab = $('tab-newspaper');
+    if (!tab || $('npDesignPanel')) return;
 
-    if(!tab || $('npDesignPanel')) return;
+    const panel = document.createElement('section');
+    panel.id = 'npDesignPanel';
 
-    const panel=document.createElement('section');
-
-    panel.id='npDesignPanel';
-
-    panel.innerHTML=`
-      <h3>Newspaper Design Studio</h3>
+    panel.innerHTML = `
+      <h3>Newspaper design controls</h3>
 
       <p class="np-design-note">
-        Changes update the preview immediately.
-        These settings apply to this newspaper edition only.
+        Changes update the preview immediately. These settings apply to this
+        newspaper edition only and do not change the original article.
       </p>
 
       <div class="np-control-grid">
@@ -429,11 +413,15 @@
           <input id="npMastBg" type="color">
         `)}
 
-        ${control('npMastText','Masthead text colour',`
+        ${control('npMastText','Publication name colour',`
           <input id="npMastText" type="color">
         `)}
 
-        ${control('npAccent','Accent colour',`
+        ${control('npMastTagline','Tagline colour',`
+          <input id="npMastTagline" type="color">
+        `)}
+
+        ${control('npAccent','Accent / divider colour',`
           <input id="npAccent" type="color">
         `)}
 
@@ -445,7 +433,7 @@
           <input id="npBody" type="color">
         `)}
 
-        ${control('npMeta','Date and byline colour',`
+        ${control('npMeta','Date, byline and secondary text',`
           <input id="npMeta" type="color">
         `)}
 
@@ -460,44 +448,44 @@
 
         ${control('npHeadlineFont','Headline font',`
           <select id="npHeadlineFont">
-            <option value="Georgia, 'Times New Roman', serif">Georgia</option>
-            <option value="Arial, Helvetica, sans-serif">Arial</option>
-            <option value="'Palatino Linotype', Palatino, serif">Palatino</option>
-            <option value="Impact, 'Arial Black', sans-serif">Impact</option>
+            <option value="Georgia, 'Times New Roman', serif">Georgia / Newspaper</option>
+            <option value="Arial, Helvetica, sans-serif">Arial / Modern</option>
+            <option value="'Palatino Linotype', Palatino, serif">Palatino / Editorial</option>
+            <option value="Impact, 'Arial Black', sans-serif">Impact / Bold</option>
           </select>
         `)}
 
         ${control('npBodyFont','Article font',`
           <select id="npBodyFont">
-            <option value="Georgia, 'Times New Roman', serif">Georgia</option>
-            <option value="Arial, Helvetica, sans-serif">Arial</option>
+            <option value="Georgia, 'Times New Roman', serif">Georgia / Serif</option>
+            <option value="Arial, Helvetica, sans-serif">Arial / Sans serif</option>
             <option value="'Palatino Linotype', Palatino, serif">Palatino</option>
             <option value="'Times New Roman', Times, serif">Times New Roman</option>
           </select>
         `)}
 
         ${control('npMastSize','Masthead size (px)',`
-          <input id="npMastSize" type="number" min="18" max="72">
+          <input id="npMastSize" type="number" min="18" max="72" step="1">
         `)}
 
         ${control('npHeadlineSize','Headline size (px)',`
-          <input id="npHeadlineSize" type="number" min="18" max="64">
+          <input id="npHeadlineSize" type="number" min="18" max="64" step="1">
         `)}
 
         ${control('npBodySize','Article text size (px)',`
           <input id="npBodySize" type="number" min="9" max="22" step="0.5">
         `)}
 
-        ${control('npLineHeight','Line spacing',`
+        ${control('npLineHeight','Article line spacing',`
           <input id="npLineHeight" type="number" min="1.1" max="2.4" step="0.05">
         `)}
 
         ${control('npMargin','Page margins (mm)',`
-          <input id="npMargin" type="number" min="5" max="30">
+          <input id="npMargin" type="number" min="5" max="30" step="1">
         `)}
 
-        ${control('npMastHeight','Masthead spacing (px)',`
-          <input id="npMastHeight" type="number" min="4" max="60">
+        ${control('npMastHeight','Masthead vertical spacing (px)',`
+          <input id="npMastHeight" type="number" min="4" max="60" step="1">
         `)}
 
         ${control('npImageFit','Photograph fitting',`
@@ -506,57 +494,40 @@
             <option value="cover">Fill frame / crop</option>
           </select>
         `)}
-
       </div>
 
       <div class="np-checks">
-
-        <label>
-          <input id="npShowImage" type="checkbox">
-          Show photograph
-        </label>
-
-        <label>
-          <input id="npShowExcerpt" type="checkbox">
-          Show introduction
-        </label>
-
-        <label>
-          <input id="npShowByline" type="checkbox">
-          Show byline
-        </label>
-
-        <label>
-          <input id="npShowFooter" type="checkbox">
-          Show footer
-        </label>
-
+        <label><input id="npShowImage" type="checkbox"> Show photograph</label>
+        <label><input id="npShowExcerpt" type="checkbox"> Show introduction</label>
+        <label><input id="npShowByline" type="checkbox"> Show byline</label>
+        <label><input id="npShowFooter" type="checkbox"> Show footer</label>
       </div>
 
-      <button type="button" id="npResetDesign">
+      <button type="button" class="secondary" id="npResetDesign">
         Reset design settings
       </button>
     `;
 
-    const articleSelect=$('newspaperArticle');
+    const articleSelect = $('newspaperArticle');
 
-    if(articleSelect) {
-      articleSelect.insertAdjacentElement('afterend',panel);
+    if (articleSelect) {
+      articleSelect.insertAdjacentElement('afterend', panel);
     } else {
-      tab.insertBefore(panel,tab.firstChild);
+      tab.insertBefore(panel, tab.firstChild);
     }
 
     bindDesignControls();
     fillDesignControls();
   }
 
-  const map={
+  const map = {
     npType:'type',
     npPageSize:'pageSize',
     npColumns:'columns',
     npPaper:'paper',
     npMastBg:'mastBg',
     npMastText:'mastText',
+    npMastTagline:'mastTagline',
     npAccent:'accent',
     npHeadline:'headline',
     npBody:'body',
@@ -578,180 +549,156 @@
   };
 
   function fillDesignControls() {
-    Object.keys(map).forEach(id=>{
-      const el=$(id);
+    Object.keys(map).forEach(id => {
+      const el = $(id);
+      if (!el) return;
 
-      if(!el) return;
-
-      if(el.type==='checkbox') {
-        el.checked=!!design[map[id]];
+      if (el.type === 'checkbox') {
+        el.checked = !!design[map[id]];
       } else {
-        el.value=design[map[id]];
+        el.value = design[map[id]];
       }
     });
   }
 
   function bindDesignControls() {
+    Object.keys(map).forEach(id => {
+      const el = $(id);
+      if (!el) return;
 
-    Object.keys(map).forEach(id=>{
+      el.addEventListener('input', () => {
+        const key = map[id];
 
-      const el=$(id);
-
-      if(!el) return;
-
-      const update=()=>{
-
-        const key=map[id];
-
-        design[key]=el.type==='checkbox'
-          ?el.checked
-          :(
-            [
-              'mastSize',
-              'headlineSize',
-              'bodySize',
-              'lineHeight',
-              'margin',
-              'mastHeight'
-            ].includes(key)
-              ?Number(el.value)
-              :el.value
-          );
+        design[key] = el.type === 'checkbox'
+          ? el.checked
+          : (
+              ['mastSize','headlineSize','bodySize','lineHeight','margin','mastHeight']
+                .includes(key)
+                ? Number(el.value)
+                : el.value
+            );
 
         saveDesign();
         scheduleRender();
-      };
+      });
 
-      el.addEventListener('input',update);
-      el.addEventListener('change',update);
+      el.addEventListener('change', () => {
+        const key = map[id];
 
+        design[key] = el.type === 'checkbox'
+          ? el.checked
+          : (
+              ['mastSize','headlineSize','bodySize','lineHeight','margin','mastHeight']
+                .includes(key)
+                ? Number(el.value)
+                : el.value
+            );
+
+        saveDesign();
+        scheduleRender();
+      });
     });
 
-    $('npResetDesign').addEventListener('click',()=>{
-
-      design=Object.assign({},defaults);
-
+    $('npResetDesign').addEventListener('click', () => {
+      design = Object.assign({}, defaults);
       saveDesign();
       fillDesignControls();
       scheduleRender();
-
     });
-
   }
 
   function scheduleRender() {
-
     clearTimeout(renderTimer);
-
-    renderTimer=setTimeout(()=>{
-      renderPreview();
-    },80);
-
+    renderTimer = setTimeout(() => renderPreview(), 80);
   }
 
   function articleParagraphs(article) {
+    let raw = String(
+      article.content || article.excerpt || article.description || ''
+    ).replace(/\r/g, '').trim();
 
-    let raw=String(
-      article.content||
-      article.excerpt||
-      article.description||
-      ''
-    ).replace(/\r/g,'').trim();
+    let parts = raw.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
 
-    let parts=raw.split(/\n\s*\n/)
-      .map(x=>x.trim())
-      .filter(Boolean);
-
-    const normal=s=>String(s||'')
-      .replace(/\s+/g,' ')
-      .replace(/[“”‘’"'.,:;!?—–-]/g,'')
+    const normal = s => String(s || '')
+      .replace(/\s+/g, ' ')
+      .replace(/[“”‘’"'.,:;!?—–-]/g, '')
       .toLowerCase();
 
-    if(parts.length && normal(parts[0])===normal(article.title)) {
+    if (parts.length && normal(parts[0]) === normal(article.title)) {
       parts.shift();
     }
 
-    if(!parts.length && raw) {
-      parts=[raw];
+    if (!parts.length && raw) {
+      parts = [raw];
     }
 
-    return parts.map(p=>
-      `<p>${esc(p).replace(/\n/g,'<br>')}</p>`
-    ).join('');
-
+    return parts.map(p => `<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('');
   }
 
   function pageDimensions() {
-
-    if(design.pageSize==='A3') {
-      return {w:'297mm',h:'420mm',css:'A3'};
+    if (design.pageSize === 'A3') {
+      return { w:'297mm', h:'420mm', css:'A3' };
     }
 
-    if(design.pageSize==='Letter') {
-      return {w:'215.9mm',h:'279.4mm',css:'Letter'};
+    if (design.pageSize === 'Letter') {
+      return { w:'215.9mm', h:'279.4mm', css:'Letter' };
     }
 
-    return {w:'210mm',h:'297mm',css:'A4'};
-
+    return { w:'210mm', h:'297mm', css:'A4' };
   }
 
   function renderPreview() {
+    const host = $('newspaperPreview');
+    if (!host) return;
 
-    const host=$('newspaperPreview');
+    const article = selectedArticle();
 
-    if(!host) return;
-
-    const article=selectedArticle();
-
-    if(!article) {
-      const button=$('newspaperPrintBtn');
-      if(button) button.disabled=true;
+    if (!article) {
+      $('newspaperPrintBtn').disabled = true;
       return;
     }
 
-    lastArticleId=String(article.id);
+    lastArticleId = String(article.id);
 
-    const masthead=String(
-      $('newspaperMasthead')?.value||
-      "PEOPLE'S CHOICE MAGAZINE"
+    const masthead = String(
+      $('newspaperMasthead')?.value || "PEOPLE'S CHOICE MAGAZINE"
     ).trim();
 
-    const edition=String(
-      $('newspaperEdition')?.value||
-      'THE VOICE OF THE PEOPLE'
+    const edition = String(
+      $('newspaperEdition')?.value || 'THE VOICE OF THE PEOPLE'
     ).trim();
 
-    const dateValue=$('newspaperDate')?.value;
+    const dateValue = $('newspaperDate')?.value;
 
-    const issueDate=dateValue
-      ?new Date(dateValue+'T12:00:00').toLocaleDateString(
-        'en-GB',
-        {day:'2-digit',month:'long',year:'numeric'}
-      )
-      :new Date().toLocaleDateString('en-GB');
+    const issueDate = dateValue
+      ? new Date(dateValue + 'T12:00:00').toLocaleDateString('en-GB', {
+          day:'2-digit',
+          month:'long',
+          year:'numeric'
+        })
+      : new Date().toLocaleDateString('en-GB');
 
-    const byline=String(
-      $('newspaperByline')?.value||
-      article.journalist_name||
-      article.author_name||
-      article.journalist||
+    const byline = String(
+      $('newspaperByline')?.value ||
+      article.journalist_name ||
+      article.author_name ||
+      article.journalist ||
       ''
     ).trim();
 
-    const excerpt=String(
-      article.excerpt||article.description||''
-    ).trim();
+    const excerpt = String(article.excerpt || article.description || '').trim();
 
-    const image=design.showImage&&article.image_url
-      ?`<img class="pcm-photo" src="${esc(article.image_url)}" alt="Article photograph">`
-      :'';
+    const image = design.showImage && article.image_url
+      ? `<img class="pcm-photo" src="${esc(article.image_url)}" alt="Article photograph">`
+      : '';
 
-    const dimensions=pageDimensions();
+    const dimensions = pageDimensions();
 
-    const vars=[
+    const vars = [
       `--pcm-paper:${design.paper}`,
       `--pcm-mast-bg:${design.mastBg}`,
       `--pcm-mast-text:${design.mastText}`,
+      `--pcm-mast-tagline:${design.mastTagline || design.mastText}`,
       `--pcm-accent:${design.accent}`,
       `--pcm-head:${design.headline}`,
       `--pcm-body:${design.body}`,
@@ -759,77 +706,49 @@
       `--pcm-mast-font:${design.mastFont}`,
       `--pcm-head-font:${design.headlineFont}`,
       `--pcm-body-font:${design.bodyFont}`,
-      `--pcm-mast-size:${Number(design.mastSize)||34}px`,
-      `--pcm-head-size:${Number(design.headlineSize)||34}px`,
-      `--pcm-body-size:${Number(design.bodySize)||12}px`,
-      `--pcm-line:${Number(design.lineHeight)||1.65}`,
-      `--pcm-pad:${Number(design.margin)||14}mm`,
-      `--pcm-mast-height:${Number(design.mastHeight)||16}px`,
-      `--pcm-columns:${Math.max(1,Math.min(4,Number(design.columns)||2))}`,
-      `--pcm-image-fit:${design.imageFit==='cover'?'cover':'contain'}`,
+      `--pcm-mast-size:${Number(design.mastSize) || 34}px`,
+      `--pcm-head-size:${Number(design.headlineSize) || 34}px`,
+      `--pcm-body-size:${Number(design.bodySize) || 12}px`,
+      `--pcm-line:${Number(design.lineHeight) || 1.65}`,
+      `--pcm-pad:${Number(design.margin) || 14}mm`,
+      `--pcm-mast-height:${Number(design.mastHeight) || 16}px`,
+      `--pcm-columns:${Math.max(1,Math.min(4,Number(design.columns) || 2))}`,
+      `--pcm-image-fit:${design.imageFit === 'cover' ? 'cover' : 'contain'}`,
       `--pcm-page-size:${dimensions.css}`,
       `--pcm-page-width:${dimensions.w}`,
       `--pcm-page-height:${dimensions.h}`
     ].join(';');
 
-    const footer=design.showFooter
-      ?`<footer class="pcm-footer">
-        ${esc(masthead)} · YOUR VOICE. YOUR STORIES. YOUR CHOICE.
-      </footer>`
-      :'';
+    const footer = design.showFooter
+      ? `<footer class="pcm-footer">${esc(masthead)} · YOUR VOICE. YOUR STORIES. YOUR CHOICE.</footer>`
+      : '';
 
-    host.innerHTML=`
-      <article
-        class="pcm-paper"
-        data-type="${esc(design.type)}"
-        style="${vars}"
-      >
-
+    host.innerHTML = `
+      <article class="pcm-paper" data-type="${esc(design.type)}" style="${vars}">
         <header class="pcm-mast">
-
           <h1>${esc(masthead)}</h1>
-
-          <div class="pcm-edition">
-            ${esc(edition)}
-          </div>
-
+          <div class="pcm-edition">${esc(edition)}</div>
         </header>
 
         <div class="pcm-meta">
-
           <span>${esc(issueDate)}</span>
-
-          <span>
-            ${esc(String(
-              article.category||article.section||'NEWS'
-            ).replace(/-/g,' ').toUpperCase())}
-          </span>
-
+          <span>${esc(String(article.category || article.section || 'NEWS').replace(/-/g,' ').toUpperCase())}</span>
           <span>PEOPLE'S CHOICE</span>
-
         </div>
 
         <div class="pcm-kicker">
-          ${esc(String(
-            article.section||article.category||'TOP STORY'
-          ).replace(/-/g,' ').toUpperCase())}
+          ${esc(String(article.section || article.category || 'TOP STORY').replace(/-/g,' ').toUpperCase())}
         </div>
 
-        <h2 class="pcm-headline">
-          ${esc(article.title||'Untitled')}
-        </h2>
+        <h2 class="pcm-headline">${esc(article.title || 'Untitled')}</h2>
 
-        ${
-          design.showExcerpt&&excerpt
-            ?`<div class="pcm-excerpt">${esc(excerpt)}</div>`
-            :''
-        }
+        ${design.showExcerpt && excerpt
+          ? `<div class="pcm-excerpt">${esc(excerpt)}</div>`
+          : ''}
 
-        ${
-          design.showByline&&byline
-            ?`<div class="pcm-byline">By ${esc(byline)}</div>`
-            :''
-        }
+        ${design.showByline && byline
+          ? `<div class="pcm-byline">By ${esc(byline)}</div>`
+          : ''}
 
         ${image}
 
@@ -838,129 +757,97 @@
         </div>
 
         ${footer}
-
       </article>
     `;
 
-    const printButton=$('newspaperPrintBtn');
+    $('newspaperPrintBtn').disabled = false;
 
-    if(printButton) {
-      printButton.disabled=false;
-    }
+    const message = $('newspaperMessage');
 
-    const message=$('newspaperMessage');
-
-    if(message) {
-      message.textContent=
+    if (message) {
+      message.textContent =
         'Preview updated. The PDF uses this same newspaper layout and design.';
-
       message.classList.remove('hidden');
     }
-
   }
 
   function waitForImages(doc) {
+    const images = Array.from(doc.images);
 
-    const images=Array.from(doc.images);
+    return Promise.all(images.map(img => {
+      if (img.complete) return Promise.resolve();
 
-    return Promise.all(images.map(img=>{
+      return new Promise(resolve => {
+        const done = () => resolve();
 
-      if(img.complete) {
-        return Promise.resolve();
-      }
+        img.addEventListener('load', done, { once:true });
+        img.addEventListener('error', done, { once:true });
 
-      return new Promise(resolve=>{
-
-        const done=()=>resolve();
-
-        img.addEventListener('load',done,{once:true});
-        img.addEventListener('error',done,{once:true});
-
-        setTimeout(done,12000);
-
+        setTimeout(done, 12000);
       });
-
     }));
-
   }
 
   function printPreview() {
+    const page = $('newspaperPreview')?.querySelector('.pcm-paper');
 
-    const page=$('newspaperPreview')
-      ?.querySelector('.pcm-paper');
-
-    if(!page) {
-
-      const message=$('newspaperMessage');
-
-      if(message) {
-        message.textContent=
-          'Generate the newspaper preview before printing.';
-
-        message.classList.remove('hidden');
+    if (!page) {
+      const m = $('newspaperMessage');
+      if (m) {
+        m.textContent = 'Generate the newspaper preview before printing.';
+        m.classList.remove('hidden');
       }
-
       return;
     }
 
-    const win=window.open('','_blank');
+    // Open synchronously during the click so the browser does not block the print tab.
+    const win = window.open('', '_blank');
 
-    if(!win) {
-
-      const message=$('newspaperMessage');
-
-      if(message) {
-        message.textContent=
-          'Allow pop-ups for this dashboard, then tap Print / Save as PDF again.';
-
-        message.classList.remove('hidden');
+    if (!win) {
+      const m = $('newspaperMessage');
+      if (m) {
+        m.textContent = 'Allow pop-ups for this dashboard, then tap Print / Save as PDF again.';
+        m.classList.remove('hidden');
       }
-
       return;
     }
 
-    let style=$('pcmNewspaperStudioStyles')?.textContent||'';
+    let style = $('pcmNewspaperStudioStyles')?.textContent || '';
 
-    const printPageSize=
-      design.pageSize==='Letter'
-        ?'Letter'
-        :(design.pageSize==='A3'?'A3':'A4');
+    const printPageSize = design.pageSize === 'Letter'
+      ? 'Letter'
+      : (design.pageSize === 'A3' ? 'A3' : 'A4');
 
-    style=style.replace(
-      '@page{size:A4 portrait;margin:0}',
+    style = style.replace(
+      '@page{size:var(--pcm-page-size,A4) portrait;margin:0}',
       `@page{size:${printPageSize} portrait;margin:0}`
     );
 
-    const clone=page.cloneNode(true);
+    const clone = page.cloneNode(true);
 
     win.document.open();
 
     win.document.write(`
       <!doctype html>
       <html>
-      <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>People's Choice Magazine — Newspaper</title>
-        <style>${style}</style>
-      </head>
-      <body>
-        ${clone.outerHTML}
-      </body>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>People's Choice Magazine — Newspaper</title>
+          <style>${style}</style>
+        </head>
+        <body>${clone.outerHTML}</body>
       </html>
     `);
 
     win.document.close();
 
-    const run=async()=>{
-
-      if(win.__pcmPrintStarted) return;
-
-      win.__pcmPrintStarted=true;
+    const run = async () => {
+      if (win.__pcmPrintStarted) return;
+      win.__pcmPrintStarted = true;
 
       try {
-
-        if(win.document.fonts?.ready) {
+        if (win.document.fonts?.ready) {
           await win.document.fonts.ready;
         }
 
@@ -968,70 +855,57 @@
 
         win.focus();
 
-        setTimeout(()=>{
+        setTimeout(() => {
           try {
             win.print();
-          } catch(e) {
-            win.alert(
-              'Use the browser menu and choose Print or Save as PDF.'
-            );
+          } catch (e) {
+            win.alert('Use the browser menu and choose Print or Save as PDF.');
           }
-        },250);
+        }, 250);
 
-      } catch(error) {
-
+      } catch (error) {
         try {
           win.focus();
           win.print();
-        } catch(_) {
-          win.alert(
-            'Use the browser menu and choose Print or Save as PDF.'
-          );
+        } catch (_) {
+          win.alert('Use the browser menu and choose Print or Save as PDF.');
         }
-
       }
-
     };
 
-    if(win.document.readyState==='complete') {
+    if (win.document.readyState === 'complete') {
       run();
     } else {
-      win.addEventListener('load',run,{once:true});
+      win.addEventListener('load', run, { once:true });
     }
 
-    setTimeout(()=>{
+    // Some mobile browsers do not fire load for a document written into a new tab.
+    setTimeout(() => {
       run();
-    },900);
-
+    }, 900);
   }
 
   function init() {
-
     addStudioStyles();
 
-    const tab=$('tab-newspaper');
+    const tab = $('tab-newspaper');
 
-    if(
-      !tab||
-      !$('newspaperPreview')||
-      !$('newspaperArticle')
-    ) {
+    if (!tab || !$('newspaperPreview') || !$('newspaperArticle')) {
       return false;
     }
 
     addDesignPanel();
 
-    const select=$('newspaperArticle');
+    const select = $('newspaperArticle');
+    const previewButton = $('newspaperPreviewBtn');
+    const printButton = $('newspaperPrintBtn');
 
-    const previewButton=$('newspaperPreviewBtn');
-    const printButton=$('newspaperPrintBtn');
-
-    if(previewButton) {
-      previewButton.onclick=renderPreview;
+    if (previewButton) {
+      previewButton.onclick = renderPreview;
     }
 
-    if(printButton) {
-      printButton.onclick=printPreview;
+    if (printButton) {
+      printButton.onclick = printPreview;
     }
 
     [
@@ -1039,59 +913,44 @@
       'newspaperEdition',
       'newspaperDate',
       'newspaperByline'
-    ].forEach(id=>{
+    ].forEach(id => {
+      const el = $(id);
 
-      const el=$(id);
-
-      if(el) {
-        el.addEventListener('input',scheduleRender);
-        el.addEventListener('change',scheduleRender);
+      if (el) {
+        el.addEventListener('input', scheduleRender);
+        el.addEventListener('change', scheduleRender);
       }
-
     });
 
-    if(select) {
-
-      select.addEventListener('change',()=>{
-        lastArticleId=String(select.value||'');
+    if (select) {
+      select.addEventListener('change', () => {
+        lastArticleId = String(select.value || '');
         renderPreview();
       });
 
-      new MutationObserver(()=>{
-        if(
-          select.value&&
-          String(select.value)!==lastArticleId
-        ) {
+      // Dashboard article options load asynchronously; render when the selected item changes.
+      new MutationObserver(() => {
+        if (select.value && String(select.value) !== lastArticleId) {
           renderPreview();
         }
-      }).observe(select,{childList:true});
-
+      }).observe(select, { childList:true });
     }
 
     renderPreview();
-
     return true;
-
   }
 
-  if(document.readyState==='loading') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else if (!init()) {
+    let attempts = 0;
 
-    document.addEventListener('DOMContentLoaded',init);
-
-  } else if(!init()) {
-
-    let attempts=0;
-
-    const timer=setInterval(()=>{
-
+    const timer = setInterval(() => {
       attempts++;
 
-      if(init()||attempts>40) {
+      if (init() || attempts > 40) {
         clearInterval(timer);
       }
-
-    },250);
-
+    }, 250);
   }
-
 })();
