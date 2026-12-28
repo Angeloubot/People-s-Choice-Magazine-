@@ -105,7 +105,34 @@ label,button{font-weight:800}
 .np-body p{margin:0 0 12px;break-inside:avoid}
 .np-footer{border-top:3px double #222;margin-top:20px;padding-top:8px;text-align:center;font:10px Arial,sans-serif;letter-spacing:1px}
 @media(max-width:650px){.newspaper-sheet{padding:22px 18px}.np-masthead h1{font-size:30px}.np-headline{font-size:27px}.np-body{column-count:1}}
+/* FIX: MAKE LOGIN ERRORS VISIBLE ON MOBILE */
+#loginMessage {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    z-index: 999999 !important;
+    display: block;
+    width: auto !important;
+    max-width: none !important;
+    max-height: 35vh !important;
+    overflow-y: auto !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    white-space: pre-wrap !important;
+    background: #ffffff !important;
+    color: #b42318 !important;
+    border: 2px solid #b42318 !important;
+    border-radius: 8px !important;
+    padding: 16px !important;
+    font-size: 15px !important;
+    line-height: 1.6 !important;
+    box-shadow: 0 4px 20px #0003 !important;
+}
 
+#loginMessage:empty {
+    display: none !important;
+                 }
 </style>
 </head>
 
