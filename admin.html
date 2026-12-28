@@ -846,7 +846,9 @@ function newspaperEscape(value){return String(value||"").replace(/[&<>"']/g,c=>(
 function buildNewspaper(){
 const article=articles.find(x=>String(x.id)===$("newspaperArticle").value);if(!article){msg("newspaperMessage","Please select an article first.",true);return;}
 const paragraphs=String(article.content||"").replace(/\r/g,"").split(/\n{2,}/).map(x=>x.trim()).filter(Boolean);
-const body=paragraphs.length?paragraphs.map(p=>`<p>${newspaperEscape(p).replace(/\n/g,"<br>")}</p>`).join(""):`<p>${newspaperEscape(article.content||article.excerpt||"")}</p>`;
+const normaliseHeadline=value=>String(value||"").replace(/\\s+/g," ").replace(/[“”‘’"'.,:;!?—–-]/g,"").trim().toLowerCase();
+if(paragraphs.length&&normaliseHeadline(paragraphs[0])===normaliseHeadline(article.title))paragraphs.shift();
+const body=paragraphs.length?paragraphs.map(p=>`<p>${newspaperEscape(p).replace(/\\n/g,"<br>")}</p>`).join(""):`<p>${newspaperEscape(article.content||article.excerpt||"")}</p>`;
 const journalist=$("newspaperByline").value.trim()||article.journalist_name||article.author_name||"";
 const image=article.image_url?`<img class="np-photo" src="${newspaperEscape(article.image_url)}" alt="Article photograph">`:"";
 $("newspaperPreview").innerHTML=`<article class="newspaper-sheet"><h2 class="np-headline">${newspaperEscape(article.title)}</h2>${journalist?`<div class="np-byline">${newspaperEscape(journalist)}</div>`:""}${image}<div class="np-body">${body}</div><footer class="np-footer">PEOPLE'S CHOICE MAGAZINE</footer></article>`;
@@ -2266,12 +2268,12 @@ function dsLoad(){
     dsArticleExcerptColor:["ds_article_excerpt_color","#333333"],
     dsArticleCategoryColor:["ds_article_category_color","#e7549b"],
     dsArticleMetaColor:["ds_article_meta_color","#777777"],
-    dsArticleAccent:["ds_article_accent","#e7549b"],
-    dsArticleHeadlineBold:["ds_article_headline_bold","700"]
+dsArticleAccent:["ds_article_accent","#e7549b"],
+dsArticleHeadlineBold:["ds_article_headline_bold","700"]
 };
 
 Object.entries(independentDefaults).forEach(([id,[key,fallback]])=>{
-        const value=settings[key]||fallback;
+    const value=settings[key]||fallback;
     if($(id))$(id).value=value;
 });
 
@@ -2283,7 +2285,6 @@ dsLoad();
 startDashboard();
 </script>
 
-<script src="newspaper-studio-upgrade.js"></script>
 
 </body>
 </html>
