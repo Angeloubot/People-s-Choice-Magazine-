@@ -694,6 +694,36 @@ finally{b.disabled=false;b.textContent="Save All Website Changes";}
 };
 
 $("loginForm").onsubmit=async e=>{
+    e.preventDefault();
+
+    const msg=$("loginMessage");
+    msg.textContent="Checking login...";
+
+    try {
+        const {data,error}=await db.auth.signInWithPassword({
+            email:$("email").value.trim(),
+            password:$("password").value
+        });
+
+        if(error){
+            msg.textContent="LOGIN ERROR: "+error.message;
+            return;
+        }
+
+        if(!data.user){
+            msg.textContent="Login succeeded but no user session was returned.";
+            return;
+        }
+
+        msg.textContent="Login successful. Checking administrator profile...";
+
+        await startDashboard();
+
+    } catch(err) {
+        msg.textContent="DASHBOARD ERROR: "+(err.message||String(err));
+        console.error(err);
+    }
+};
 e.preventDefault();$("loginMessage").textContent="Signing in...";
 const {error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});
 if(error){$("loginMessage").textContent=error.message;return;}
