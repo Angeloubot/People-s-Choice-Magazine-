@@ -2229,10 +2229,13 @@ Object.entries(independentDefaults).forEach(([id,[key,fallback]])=>{
     const value=settings[key]||fallback;
     if($(id))$(id).value=value;
 });
+
 dsUpdate();
 }
+
 dsLoad();
-  startDashboard();
+
+startDashboard();
 </script>
 
 <script src="newspaper-studio-upgrade.js"></script>
