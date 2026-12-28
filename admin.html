@@ -894,7 +894,82 @@ $("newspaperPrintBtn").disabled=false;
 msg("newspaperMessage","Newspaper preview generated. Use Print / Save as PDF to download a soft copy.");
 }
 $("newspaperPreviewBtn").onclick=buildNewspaper;
-$("newspaperPrintBtn").onclick=()=>{const sheet=$("newspaperPreview").querySelector(".newspaper-sheet");if(!sheet)return;const w=window.open("","_blank","width=1000,height=800");if(!w){msg("newspaperMessage","Please allow pop-ups for this dashboard, then try again.",true);return;}w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Newspaper Edition</title><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;color:#171717;font-family:Georgia,'Times New Roman',serif}.newspaper-sheet{width:100%;padding:0}.np-headline{font-size:34px;line-height:1.05;margin:0 0 12px;font-weight:900}.np-byline{font:700 10px Arial,sans-serif;text-transform:uppercase;margin:0 0 16px;color:#444}.np-photo{width:100%;max-height:520px;object-fit:contain;object-position:center center;margin:0 0 18px;display:block;background:#f4f4f4}.np-body{font:12px/1.65 Georgia,serif;column-count:2;column-gap:22px;text-align:justify}.np-body p{margin:0 0 10px;break-inside:avoid}.np-footer{border-top:3px double #222;margin-top:20px;padding-top:9px;text-align:center;font:9px Arial,sans-serif;letter-spacing:1px;font-weight:700}@media(max-width:650px){.np-body{column-count:1}}@media print{img{print-color-adjust:exact}}</style></head><body>${sheet.outerHTML}<script>window.onload=()=>setTimeout(()=>window.print(),500)<\\/script></body></html>`);w.document.close();};
+$("newspaperPrintBtn").onclick=()=>{
+    const sheet=$("newspaperPreview").querySelector(".newspaper-sheet");
+    if(!sheet){
+        msg("newspaperMessage","Generate the newspaper preview before saving the PDF.",true);
+        return;
+    }
+
+    const printWindow=window.open("","_blank");
+    if(!printWindow){
+        msg("newspaperMessage","The PDF window was blocked. Allow pop-ups for this website, then tap Print / Save as PDF again.",true);
+        return;
+    }
+
+    const printStyles=`
+        @page{size:A4;margin:14mm}
+        *{box-sizing:border-box}
+        html,body{margin:0;padding:0;background:#fff;color:#171717}
+        body{font-family:Georgia,'Times New Roman',serif}
+        .newspaper-sheet{width:100%;max-width:none;margin:0;padding:0;background:#fff;color:#171717;box-shadow:none}
+        .np-masthead{text-align:center;border-bottom:5px double #171717;padding-bottom:12px;margin-bottom:14px}
+        .np-masthead h1{font-size:34px;letter-spacing:1px;margin:0;font-weight:900}
+        .np-edition{font:700 9px Arial,sans-serif;letter-spacing:2px;margin-top:7px}
+        .np-date{border-bottom:1px solid #222;padding:7px 0;font:10px Arial,sans-serif;text-transform:uppercase}
+        .np-kicker{font:700 10px Arial,sans-serif;letter-spacing:2px;color:#c02e76;margin:16px 0 8px}
+        .np-headline{font-size:32px;line-height:1.05;margin:0 0 12px;font-weight:900}
+        .np-deck{font:italic 15px/1.4 Georgia,serif;color:#444;border-bottom:1px solid #aaa;padding-bottom:12px;margin-bottom:12px}
+        .np-byline{font:700 10px Arial,sans-serif;text-transform:uppercase;margin:0 0 14px;color:#444}
+        .np-photo{width:100%;max-height:480px;object-fit:contain;object-position:center center;margin:0 0 16px;display:block;background:#f4f4f4}
+        .np-body{font:11.5px/1.6 Georgia,serif;column-count:2;column-gap:22px;text-align:justify}
+        .np-body p{margin:0 0 10px;break-inside:avoid}
+        .np-footer{border-top:3px double #222;margin-top:20px;padding-top:9px;text-align:center;font:9px Arial,sans-serif;letter-spacing:1px;font-weight:700}
+        @media(max-width:650px){.np-body{column-count:1}}
+        @media print{img{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+    `;
+
+    printWindow.document.open();
+    printWindow.document.write(`<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>People's Choice Magazine - Newspaper Edition</title>
+<style>${printStyles}</style>
+</head>
+<body>${sheet.outerHTML}</body>
+</html>`);
+    printWindow.document.close();
+
+    const runPrint=()=>{
+        try{
+            printWindow.focus();
+            printWindow.print();
+        }catch(error){
+            msg("newspaperMessage","Could not open the print dialog. Try opening the preview in a new browser tab and use Print from the browser menu.",true);
+        }
+    };
+
+    const images=Array.from(printWindow.document.images);
+    if(images.length===0){
+        setTimeout(runPrint,350);
+    }else{
+        let remaining=images.length;
+        const imageReady=()=>{
+            remaining--;
+            if(remaining<=0)setTimeout(runPrint,350);
+        };
+        images.forEach(img=>{
+            if(img.complete)imageReady();
+            else{
+                img.addEventListener("load",imageReady,{once:true});
+                img.addEventListener("error",imageReady,{once:true});
+            }
+        });
+        setTimeout(runPrint,5000);
+    }
+};
 $("newspaperDate").value=new Date().toISOString().slice(0,10);
 
 async function changeArticleStatus(a){
@@ -2282,25 +2357,105 @@ const designStudioMarkup=`
 $('tab-design').innerHTML=designStudioMarkup;
 const dsIds=['dsPrimary','dsDark','dsBg','dsCard','dsText','dsHeadline','dsBorder','dsFont','dsHeadlineSize','dsBodySize','dsNavSize','dsRadius','dsWidth','dsSpace','dsGap'];
 function dsDefaults(){return{dsPrimary:settings.ds_primary||settings.theme_primary||'#e7549b',dsDark:settings.ds_dark||settings.theme_dark||'#171717',dsBg:settings.ds_bg||settings.theme_background||'#f5f5f5',dsCard:settings.ds_card||'#ffffff',dsText:settings.ds_text||settings.theme_text||'#171717',dsHeadline:settings.ds_headline||settings.theme_text||'#171717',dsBorder:settings.ds_border||'#dddddd',dsFont:settings.ds_font||settings.font_family||'Arial',dsHeadlineSize:settings.ds_headline_size||38,dsBodySize:settings.ds_body_size||16,dsNavSize:settings.ds_nav_size||14,dsRadius:settings.ds_radius||10,dsWidth:settings.ds_width||1200,dsSpace:settings.ds_space||24,dsGap:settings.ds_gap||12}}
-function dsUpdate(){const v={};dsIds.forEach(id=>v[id]=$(id).value);const sample=$('dsSample');sample.style.background=v.dsBg;sample.style.color=v.dsText;sample.style.fontFamily=v.dsFont;const sampleTopbar=sample.querySelector('.ds-sample-topbar');if(sampleTopbar){sampleTopbar.style.background=$('dsTopbarBg').value;sampleTopbar.style.color=$('dsTopbarText').value;sampleTopbar.style.padding='8px 12px';sampleTopbar.style.fontSize='12px';}sample.querySelector('header').style.background=v.dsDark;sample.querySelector('header').style.color='#fff';sample.querySelector('nav').style.background=v.dsDark;sample.querySelector('nav').style.fontSize=v.dsNavSize+'px';sample.querySelector('.hero').style.background=v.dsCard;sample.querySelector('.hero').style.padding=v.dsSpace+'px';sample.querySelector('h1').style.color=v.dsHeadline;sample.querySelector('h1').style.fontSize=v.dsHeadlineSize+'px';const sampleArticleHeadline=sample.querySelector('.ds-sample-article-headline');if(sampleArticleHeadline){sampleArticleHeadline.style.color=$('dsLatestColor').value;sampleArticleHeadline.style.fontFamily=$('dsStoryFont').value+',sans-serif';sampleArticleHeadline.style.fontWeight=$('dsHeadlineBold').value;}const articlePreviewCard=sample.querySelector('.cards article');if(articlePreviewCard){articlePreviewCard.style.background=$('dsArticleCard').value;articlePreviewCard.style.color=$('dsArticleBodyColor').value;}sample.querySelectorAll('p').forEach(p=>p.style.fontSize=v.dsBodySize+'px');sample.querySelectorAll('article').forEach(a=>{a.style.background=v.dsCard;a.style.borderColor=v.dsBorder;a.style.borderRadius=v.dsRadius+'px'});sample.querySelectorAll('button').forEach(b=>b.style.background=v.dsPrimary);const articlePreview=sample.querySelector('.ds-sample-article-headline');if(articlePreview){articlePreview.style.fontWeight=$('dsHeadlineBold').value;}sample.style.setProperty('--ds-article-bg',$('dsArticleBg').value);sample.style.setProperty('--ds-article-card',$('dsArticleCard').value);sample.querySelector('.cards').style.gap=v.dsGap+'px';sample.querySelector('.cards').style.padding=v.dsSpace+'px';sample.style.maxWidth=v.dsWidth+'px';sample.style.margin='auto';const outputIds={dsHeadlineSize:'dsHeadlineOut',dsBodySize:'dsBodyOut',dsNavSize:'dsNavOut',dsRadius:'dsRadiusOut',dsWidth:'dsWidthOut',dsSpace:'dsSpaceOut',dsGap:'dsGapOut'};Object.entries(outputIds).forEach(([id,out])=>$(out).textContent=$(id).value+'px');let width=Number($('dsCustomWidth').value)||1200;const device=$('dsDevice').value;if(device==='phone')width=390;else if(device==='tablet')width=768;else if(device==='desktop')width=1200; $('dsCustomWidth').value=width;$('dsFrame').style.width='100%';$('dsSample').style.width=Math.min(width,$('dsFrame').clientWidth||width)+'px';$('dsPreviewLabel').textContent=device+' · '+width+'px';}
-dsIds.forEach(id=>$(id).addEventListener('input',dsUpdate));['dsTopbarBg','dsTopbarTopbarText','dsMastBg','dsMastText','dsLatestColor','dsTopColor','dsSectionColor','dsMastFont','dsStoryFont','dsArticleFont','dsHeadlineBold','dsArticleBg','dsArticleCard','dsArticleHeadlineColor','dsArticleBodyColor','dsArticleExcerptColor','dsArticleCategoryColor','dsArticleMetaColor','dsArticleAccent','dsArticleHeadlineBold'].forEach(id=>$(id).addEventListener('input',dsUpdate));
+function dsUpdate(){const v={};dsIds.forEach(id=>v[id]=$(id).value);const sample=$('dsSample');sample.style.background=v.dsBg;sample.style.color=v.dsText;sample.style.fontFamily=v.dsFont;const sampleTopbar=sample.querySelector('.ds-sample-topbar');if(sampleTopbar){sampleTopbar.style.background=$('dsTopbarBg').value;sampleTopbar.style.color=$('dsTopbarText').value;sampleTopbar.style.padding='8px 12px';sampleTopbar.style.fontSize='12px';}sample.querySelector('header').style.background=v.dsBg;
+sample.style.color=v.dsText;
+sample.style.fontFamily=v.dsFont;
+sample.style.maxWidth=v.dsWidth+'px';
 
-$('dsDevice').onchange=()=>{
-    const d=$('dsDevice').value;
-    if(d==='phone')$('dsCustomWidth').value=390;
-    else if(d==='tablet')$('dsCustomWidth').value=768;
-    else if(d==='desktop')$('dsCustomWidth').value=1200;
-    dsUpdate();
+sample.querySelector('.ds-header').style.background=v.dsDark;
+sample.querySelector('.ds-header').style.color=v.dsCard;
+sample.querySelector('.ds-headline').style.color=v.dsHeadline;
+sample.querySelector('.ds-headline').style.fontSize=v.dsHeadlineSize+'px';
+sample.querySelector('.ds-body').style.fontSize=v.dsBodySize+'px';
+sample.querySelector('.ds-nav').style.fontSize=v.dsNavSize+'px';
+sample.querySelector('.ds-card').style.background=v.dsCard;
+sample.querySelector('.ds-card').style.border='1px solid '+v.dsBorder;
+sample.querySelector('.ds-card').style.borderRadius=v.dsRadius+'px';
+sample.querySelector('.ds-cards').style.gap=v.dsGap+'px';
+sample.querySelector('.ds-cards').style.padding=v.dsSpace+'px';
+sample.style.margin='auto';
+
+const outputIds={
+    dsHeadlineSize:'dsHeadlineOut',
+    dsBodySize:'dsBodyOut',
+    dsNavSize:'dsNavOut',
+    dsRadius:'dsRadiusOut',
+    dsWidth:'dsWidthOut',
+    dsSpace:'dsSpaceOut',
+    dsGap:'dsGapOut'
 };
 
-$('dsCustomWidth').oninput=()=>{
-    $('dsDevice').value='custom';
-    dsUpdate();
-};
+Object.entries(outputIds).forEach(([id,out])=>{
+    if($(out))$(out).textContent=$(id).value+'px';
+});
+
+let width=Number($('dsCustomWidth')?.value)||Number(v.dsWidth)||1200;
+const device=$('dsDevice')?.value||'desktop';
+
+if(device==='phone')width=390;
+else if(device==='tablet')width=768;
+else if(device==='desktop')width=1200;
+
+if($('dsCustomWidth'))$('dsCustomWidth').value=width;
+if($('dsFrame'))$('dsFrame').style.width='100%';
+if($('dsSample'))$('dsSample').style.width=Math.min(width,$('dsFrame')?.clientWidth||width)+'px';
+if($('dsPreviewLabel'))$('dsPreviewLabel').textContent=device+' · '+width+'px';
+}
+
+dsIds.forEach(id=>{
+    if($(id))$(id).addEventListener('input',dsUpdate);
+});
+
+[
+    'dsTopbarBg',
+    'dsTopbarText',
+    'dsMastBg',
+    'dsMastText',
+    'dsLatestColor',
+    'dsTopColor',
+    'dsSectionColor',
+    'dsMastFont',
+    'dsStoryFont',
+    'dsArticleFont',
+    'dsHeadlineBold',
+    'dsArticleBg',
+    'dsArticleCard',
+    'dsArticleHeadlineColor',
+    'dsArticleBodyColor',
+    'dsArticleExcerptColor',
+    'dsArticleCategoryColor',
+    'dsArticleMetaColor',
+    'dsArticleAccent',
+    'dsArticleHeadlineBold'
+].forEach(id=>{
+    if($(id))$(id).addEventListener('input',dsUpdate);
+});
+
+if($('dsDevice')){
+    $('dsDevice').onchange=()=>{
+        const d=$('dsDevice').value;
+
+        if(d==='phone')$('dsCustomWidth').value=390;
+        else if(d==='tablet')$('dsCustomWidth').value=768;
+        else if(d==='desktop')$('dsCustomWidth').value=1200;
+
+        dsUpdate();
+    };
+}
+
+if($('dsCustomWidth')){
+    $('dsCustomWidth').oninput=()=>{
+        if($('dsDevice'))$('dsDevice').value='custom';
+        dsUpdate();
+    };
+}
 
 function dsLoad(){
     const v=dsDefaults();
-    dsIds.forEach(id=>$(id).value=v[id]);
+
+    dsIds.forEach(id=>{
+        if($(id))$(id).value=v[id];
+    });
 
     const independentDefaults={
         dsTopbarBg:["ds_topbar_bg","#171717"],
@@ -2326,8 +2481,7 @@ function dsLoad(){
     };
 
     Object.entries(independentDefaults).forEach(([id,[key,fallback]])=>{
-        const value=settings[key]||fallback;
-        if($(id))$(id).value=value;
+        if($(id))$(id).value=settings[key]||fallback;
     });
 
     dsUpdate();
@@ -2337,6 +2491,8 @@ dsLoad();
 
 startDashboard();
 </script>
+
+<script src="newspaper-studio-upgrade.js"></script>
 
 </body>
 </html>
