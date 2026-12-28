@@ -807,7 +807,7 @@ $("newspaperPreview").innerHTML=`<article class="newspaper-sheet"><header class=
 $("newspaperPrintBtn").disabled=false;msg("newspaperMessage","Newspaper preview generated. Use Print / Save as PDF to download a soft copy.");
 }
 $("newspaperPreviewBtn").onclick=buildNewspaper;
-$("newspaperPrintBtn").onclick=()=>{const sheet=$("newspaperPreview").querySelector(".newspaper-sheet");if(!sheet)return;const w=window.open("","_blank","width=1000,height=800");if(!w){msg("newspaperMessage","Please allow pop-ups for this dashboard, then try again.",true);return;}w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>People's Choice Newspaper</title><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;color:#171717;font-family:Georgia,'Times New Roman',serif}.newspaper-sheet{width:100%;padding:0}.np-masthead{text-align:center;border-bottom:5px double #171717;padding-bottom:12px;margin-bottom:14px}.np-masthead h1{font-size:36px;letter-spacing:1px;margin:0}.np-edition{font:700 10px Arial,sans-serif;letter-spacing:2px;margin-top:7px}.np-meta{display:flex;justify-content:space-between;border-bottom:1px solid #222;padding:7px 0;font:10px Arial,sans-serif}.np-kicker{font:700 10px Arial,sans-serif;letter-spacing:2px;color:#c02e76;margin:16px 0 8px}.np-headline{font-size:31px;line-height:1.05;margin:0 0 10px}.np-deck{font:italic 16px/1.4 Georgia,serif;border-bottom:1px solid #aaa;padding-bottom:12px}.np-byline{font:700 10px Arial,sans-serif;text-transform:uppercase;margin:12px 0}.np-photo{width:100%;max-height:520px;object-fit:contain;object-position:center center;margin:8px 0 12px;background:#f4f4f4}.np-body{font:12px/1.65 Georgia,serif;column-count:2;column-gap:22px;text-align:justify}.np-body p{margin:0 0 10px;break-inside:avoid}.np-footer{border-top:3px double #222;margin-top:18px;padding-top:8px;text-align:center;font:9px Arial,sans-serif;letter-spacing:1px}@media print{img{print-color-adjust:exact}}</style></head><body>${sheet.outerHTML}<script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script><script src="newspaper-studio-upgrade.js"></script>
+$("newspaperPrintBtn").onclick=()=>{const sheet=$("newspaperPreview").querySelector(".newspaper-sheet");if(!sheet)return;const w=window.open("","_blank","width=1000,height=800");if(!w){msg("newspaperMessage","Please allow pop-ups for this dashboard, then try again.",true);return;}w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>People's Choice Newspaper</title><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;color:#171717;font-family:Georgia,'Times New Roman',serif}.newspaper-sheet{width:100%;padding:0}.np-masthead{text-align:center;border-bottom:5px double #171717;padding-bottom:12px;margin-bottom:14px}.np-masthead h1{font-size:36px;letter-spacing:1px;margin:0}.np-edition{font:700 10px Arial,sans-serif;letter-spacing:2px;margin-top:7px}.np-meta{display:flex;justify-content:space-between;border-bottom:1px solid #222;padding:7px 0;font:10px Arial,sans-serif}.np-kicker{font:700 10px Arial,sans-serif;letter-spacing:2px;color:#c02e76;margin:16px 0 8px}.np-headline{font-size:31px;line-height:1.05;margin:0 0 10px}.np-deck{font:italic 16px/1.4 Georgia,serif;border-bottom:1px solid #aaa;padding-bottom:12px}.np-byline{font:700 10px Arial,sans-serif;text-transform:uppercase;margin:12px 0}.np-photo{width:100%;max-height:520px;object-fit:contain;object-position:center center;margin:8px 0 12px;background:#f4f4f4}.np-body{font:12px/1.65 Georgia,serif;column-count:2;column-gap:22px;text-align:justify}.np-body p{margin:0 0 10px;break-inside:avoid}.np-footer{border-top:3px double #222;margin-top:18px;padding-top:8px;text-align:center;font:9px Arial,sans-serif;letter-spacing:1px}@media print{img{print-color-adjust:exact}}</style></head><body>${sheet.outerHTML}<script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script>
 </body></html>`);w.document.close();};
 $("newspaperDate").value=new Date().toISOString().slice(0,10);
 
@@ -2202,16 +2202,6 @@ function dsLoad(){
   const v=dsDefaults();
   dsIds.forEach(id=>$(id).value=v[id]);
   
-const independentDefaults={
-    dsTopbarBg:["ds_topbar_bg","#171717"],
-    dsTopbarText:["ds_topbar_text","#ffffff"],
-    dsMastBg:["ds_mast_bg","#ffffff"],
-    dsMastText:["ds_mast_text","#171717"],
-    dsLatestColor:["ds_latest_color","#171717"],
-    dsTopColor:["ds_top_color","#171717"],
-    dsSectionColor:["ds_section_color","#171717"],
-    dsMastFont:["ds_mast_font","Playfair Display"],
-    dsStoryFont:["ds_story_font","Space Grotesk"],
     dsArticleFont:["ds_article_font","Source Serif 4"],
     dsHeadlineBold:["ds_headline_bold","700"],
     dsArticleBg:["ds_article_bg","#f5f5f5"],
