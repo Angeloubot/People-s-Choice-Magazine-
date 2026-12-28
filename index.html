@@ -146,6 +146,9 @@ nav a:hover {
   object-fit:cover;  
 }  
   
+.hero-image[hidden]{display:none}
+.hero-video{pointer-events:none}
+
 .hero:after {  
   content:"";  
   position:absolute;  
@@ -952,7 +955,8 @@ Your Voice. Your Stories. Your Choice.
 </nav>  <main class="container" id="home">  <div class="hero" id="hero">  
 <img class="hero-image" id="hero-image"  
 src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1600"  
-alt="Featured story">  <div class="hero-content">  
+alt="Featured story">
+<video class="hero-image hero-video" id="hero-video" hidden muted autoplay loop playsinline preload="metadata"></video>  <div class="hero-content">  
 <a href="#local" class="hero-link" id="hero-link">  
 <span class="category" id="hero-label">EDITOR'S PICK</span>  
 <h1 id="hero-title">Your Stories. Your People. Your Magazine.</h1>  
@@ -1129,16 +1133,14 @@ function scrollToSharedItem() {
 async function shareContent(button) {  
   const id=button.dataset.shareId;  
   const title=button.dataset.shareTitle||"People's Choice Magazine";  
-  const description=button.dataset.shareDescription||"Discover this on People's Choice Magazine.";  
-  const type=button.dataset.shareType;  
-  
-  const url=makeShareUrl(type,{id,title});  
-  
-  const payload={  
-    title,  
-    text:description+" | People's Choice Magazine",  
-    url  
-  };  
+  const description=button.dataset.shareDescription||"Discover this on People's Choice Magazine.";
+  const type=button.dataset.shareType;
+  const artist=button.dataset.shareArtist||"";
+  const shareText=type==="song"?"Please vote for me using this link and preview this song: "+title+(artist?" by "+artist:"")+". | People's Choice Magazine":description+" | People's Choice Magazine";
+  const baseUrl=makeShareUrl(type,{id,title});
+  const cover=button.dataset.shareImage||"";
+  const url=type==="song"?baseUrl+"?title="+encodeURIComponent(title)+"&artist="+encodeURIComponent(artist)+"&cover="+encodeURIComponent(cover):baseUrl;
+  const payload={title:type==="song"?title+(artist?" - "+artist:""):title,text:shareText,url};  
   
   try {  
   
@@ -1471,13 +1473,11 @@ async function loadSiteSettings() {
   
 function displayBanner(i) {  
   if(!banners.length)return;  
-  
   activeBanner=i;  
-  
-  const b=banners[i];  
-  
-  $("hero-image").src=safeImage(b.image_url);  
-  $("hero-image").alt=b.title||"Featured story";  
+  const b=banners[i];
+  const image=$("hero-image"),video=$("hero-video");
+  if(b.video_url){image.hidden=true;video.hidden=false;if(video.src!==b.video_url){video.pause();video.src=safeUrl(b.video_url,"");video.load();}video.muted=true;video.loop=true;video.playsInline=true;video.play().catch(()=>{});}
+  else{video.pause();video.removeAttribute("src");video.load();video.hidden=true;image.hidden=false;image.src=safeImage(b.image_url);image.alt=b.title||"Featured story";}
   
   $("hero-title").textContent=b.title||"";  
   $("hero-subtitle").textContent=b.subtitle||"";  
@@ -1514,19 +1514,17 @@ function renderDots() {
 }  
   
 function startBannerTimer() {  
-  clearInterval(bannerTimer);  
-  
+  clearTimeout(bannerTimer);  
   if(banners.length>1) {  
-    bannerTimer=setInterval(()=>{  
-      displayBanner((activeBanner+1)%banners.length);  
-    },5000);  
+    const delay=banners[activeBanner]?.video_url?15000:5000;
+    bannerTimer=setTimeout(()=>{displayBanner((activeBanner+1)%banners.length);startBannerTimer();},delay);  
   }  
 }  
   
 async function loadBanners() {  
   
   const {data,error}=await db.from("banners")  
-    .select("id,title,subtitle,label,image_url,link_url,sort_order")  
+    .select("id,title,subtitle,label,image_url,video_url,link_url,sort_order")  
     .eq("is_active",true)  
     .order("sort_order")  
     .order("created_at",{ascending:false});  
@@ -1748,8 +1746,9 @@ function renderMusicChart() {
             class="share-button"  
             data-share-type="song"  
             data-share-id="${esc(s.id)}"  
-            data-share-title="${esc(s.title+" - "+s.artist)}"  
-            data-share-description="Listen and vote on the People's Choice Top 10 chart."  
+            data-share-title="${esc(s.title)}"
+            data-share-artist="${esc(s.artist)}"
+            data-share-description="Please vote for me using this link and preview this song."
             data-share-image="${esc(safeImage(s.cover_url))}"  
           >  
             SHARE ↗  
