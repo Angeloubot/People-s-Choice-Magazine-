@@ -86,6 +86,26 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 h2,h3,.stat strong{font-weight:800;letter-spacing:-.25px}
 label,button{font-weight:800}
 .help{line-height:1.65}
+
+/* Media optimisation and newspaper studio */
+.compress-status{font-size:12px;color:#555;margin:6px 0 12px;min-height:18px}
+.banner-media-preview{display:block;max-width:100%;max-height:220px;margin:12px 0;border-radius:8px;background:#111}
+.newspaper-preview{background:#e9e9e9;padding:18px;margin-top:18px;overflow:auto}
+.newspaper-sheet{max-width:900px;margin:0 auto;background:#fff;color:#171717;padding:34px 42px;box-shadow:0 3px 18px #0002;font-family:Georgia,'Times New Roman',serif}
+.np-masthead{text-align:center;border-bottom:5px double #171717;padding-bottom:12px;margin-bottom:14px}
+.np-masthead h1{font-size:42px;letter-spacing:1px;margin:0;font-weight:900}
+.np-edition{font:700 10px Arial,sans-serif;letter-spacing:2px;margin-top:7px}
+.np-meta{display:flex;justify-content:space-between;border-bottom:1px solid #222;padding:7px 0;font:11px Arial,sans-serif;text-transform:uppercase}
+.np-kicker{font:700 11px Arial,sans-serif;letter-spacing:2px;color:#c02e76;margin:18px 0 8px}
+.np-headline{font-size:36px;line-height:1.04;margin:0 0 12px;font-weight:900}
+.np-deck{font:italic 17px/1.45 Georgia,serif;color:#444;border-bottom:1px solid #aaa;padding-bottom:14px}
+.np-byline{font:700 11px Arial,sans-serif;text-transform:uppercase;margin:12px 0}
+.np-photo{width:100%;max-height:390px;object-fit:cover;margin:8px 0 14px;display:block}
+.np-body{font:15px/1.72 Georgia,serif;column-count:2;column-gap:28px;text-align:justify}
+.np-body p{margin:0 0 12px;break-inside:avoid}
+.np-footer{border-top:3px double #222;margin-top:20px;padding-top:8px;text-align:center;font:10px Arial,sans-serif;letter-spacing:1px}
+@media(max-width:650px){.newspaper-sheet{padding:22px 18px}.np-masthead h1{font-size:30px}.np-headline{font-size:27px}.np-body{column-count:1}}
+
 </style>
 </head>
 
@@ -135,6 +155,7 @@ label,button{font-weight:800}
 <button data-tab="videos">Videos</button>
 <button data-tab="chart">Top 10 Chart</button>
 <button data-tab="articles">Articles</button>
+<button data-tab="newspaper">Newspaper Studio</button>
 </div>
 
 <section class="panel tab active" id="tab-website">
@@ -249,7 +270,11 @@ label,button{font-weight:800}
 <label>Description</label><textarea id="bannerSubtitle"></textarea>
 <label>Label</label><input id="bannerLabel" value="FEATURED">
 <label>Image URL</label><input id="bannerImageUrl" type="url">
-<label>Upload image (max 5MB)</label><input id="bannerImageFile" type="file" accept="image/*">
+<label>Upload image (max 5MB · automatically resized and converted to WebP)</label><input id="bannerImageFile" type="file" accept="image/*">
+<label>Video URL (optional)</label><input id="bannerVideoUrl" type="url" placeholder="https://…/banner.webm">
+<label>Upload video (MP4/WebM, max 50MB · automatically re-encoded to 720p WebM)</label><input id="bannerVideoFile" type="file" accept="video/mp4,video/webm">
+<div id="bannerCompressStatus" class="compress-status" aria-live="polite"></div>
+<video id="bannerVideoPreview" class="banner-media-preview hidden" controls muted playsinline></video>
 <label>Destination link</label><input id="bannerLink" placeholder="#local or article.html?id=...">
 <div class="row">
 <div><label>Display order</label><input id="bannerOrder" type="number" value="0"></div>
@@ -282,7 +307,7 @@ label,button{font-weight:800}
 <div><label>Category</label><select id="videoCategory"><option>Comedy</option><option>Drama</option><option>Lifestyle</option><option>Music</option><option>Interviews</option><option>Entertainment</option><option>Other</option></select></div>
 <div><label>Status</label><select id="videoStatus"><option value="draft">Draft</option><option value="published">Published</option></select></div>
 </div>
-<label>Video file (MP4/WebM, max 50MB)</label><input id="videoFile" type="file" accept="video/mp4,video/webm">
+<label>Video file (MP4/WebM, max 50MB · re-encoded to 720p WebM before upload)</label><input id="videoFile" type="file" accept="video/mp4,video/webm"><div id="videoCompressStatus" class="compress-status" aria-live="polite"></div>
 <label>Thumbnail URL</label><input id="thumbnailUrl" type="url">
 <label>Upload thumbnail (max 5MB)</label><input id="thumbnailFile" type="file" accept="image/*">
 <div class="check"><input id="videoFeatured" type="checkbox"><label for="videoFeatured">Feature on homepage</label></div>
@@ -418,6 +443,17 @@ label,button{font-weight:800}
 <div id="articles">Loading articles...</div>
 </section>
 
+<section class="panel tab" id="tab-newspaper">
+<h2>Newspaper Studio</h2>
+<p class="help">Turn a published or draft article into a newspaper-style edition. Choose an article, review the layout, then print or save it as a PDF.</p>
+<label>Select news article</label><select id="newspaperArticle"><option value="">Loading articles…</option></select>
+<div class="row"><div><label>Newspaper masthead</label><input id="newspaperMasthead" value="PEOPLE'S CHOICE"></div><div><label>Edition line</label><input id="newspaperEdition" value="THE VOICE OF THE PEOPLE · ZIMBABWE"></div></div>
+<div class="row"><div><label>Issue date</label><input id="newspaperDate" type="date"></div><div><label>Byline override (optional)</label><input id="newspaperByline" placeholder="Use article journalist / author"></div></div>
+<div class="row"><button type="button" id="newspaperPreviewBtn">Generate Newspaper Preview</button><button type="button" class="secondary" id="newspaperPrintBtn" disabled>Print / Save as PDF</button></div>
+<div id="newspaperMessage" class="notice hidden"></div>
+<div id="newspaperPreview" class="newspaper-preview"><p class="help">Select an article and generate its newspaper preview.</p></div>
+</section>
+
 </section>
 </main>
 
@@ -445,8 +481,55 @@ function validUrl(v){
 try{return ["http:","https:"].includes(new URL(v).protocol)}catch{return false}
 }
 function fileName(n){return n.replace(/[^a-zA-Z0-9._-]/g,"-")}
+async function compressImageFile(file,maxDimension=2200,quality=.82){
+if(!file||!file.type||!file.type.startsWith("image/"))return file;
+if(file.type==="image/gif"||file.type==="image/svg+xml")return file;
+let bitmap;
+try{bitmap=await createImageBitmap(file);}catch{return file;}
+const scale=Math.min(1,maxDimension/Math.max(bitmap.width,bitmap.height));
+const width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale));
+const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
+const ctx=canvas.getContext("2d",{alpha:true});ctx.drawImage(bitmap,0,0,width,height);bitmap.close?.();
+const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
+if(!blob||blob.size>=file.size)return file;
+return new File([blob],file.name.replace(/\.[^.]+$/,".webp"),{type:"image/webp",lastModified:Date.now()});
+}
+async function compressVideoForWeb(file,statusId){
+if(!file||!file.type.startsWith("video/"))throw Error("Choose a valid video file.");
+if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw Error("This browser does not support in-browser video compression. Please use Chrome or Edge updated to the latest version.");
+const status=statusId?$(statusId):null;const say=t=>{if(status)status.textContent=t;};
+const sourceUrl=URL.createObjectURL(file),video=document.createElement("video");
+video.preload="metadata";video.playsInline=true;video.muted=false;video.volume=0;video.src=sourceUrl;
+try{
+await new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=()=>reject(Error("Could not read this video file."));video.load();});
+if(!Number.isFinite(video.duration)||video.duration<=0)throw Error("Video duration could not be read.");
+const maxW=1280,maxH=720,scale=Math.min(1,maxW/video.videoWidth,maxH/video.videoHeight);
+const canvas=document.createElement("canvas");canvas.width=Math.max(2,Math.round(video.videoWidth*scale/2)*2);canvas.height=Math.max(2,Math.round(video.videoHeight*scale/2)*2);
+const ctx=canvas.getContext("2d",{alpha:false});const stream=canvas.captureStream(24);
+let audioStream=null;try{audioStream=video.captureStream?video.captureStream():video.mozCaptureStream?video.mozCaptureStream():null;}catch{}
+if(audioStream)audioStream.getAudioTracks().forEach(track=>stream.addTrack(track));
+const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
+if(!mime)throw Error("This browser cannot encode WebM video. Please use the latest Chrome or Edge.");
+const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1600000,audioBitsPerSecond:96000});
+const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(Error("Video compression failed."));});
+let raf=0;const draw=()=>{if(video.ended||video.paused)return;ctx.drawImage(video,0,0,canvas.width,canvas.height);say("Compressing video… "+Math.min(99,Math.round(video.currentTime/video.duration*100))+"%");raf=requestAnimationFrame(draw);};
+video.currentTime=0;await video.play();recorder.start(1000);draw();
+await new Promise((resolve,reject)=>{video.onended=resolve;video.onerror=()=>reject(Error("Video playback failed during compression."));});
+cancelAnimationFrame(raf);try{recorder.stop();}catch{}await stopped;
+stream.getTracks().forEach(t=>t.stop());audioStream?.getTracks().forEach(t=>t.stop());
+const blob=new Blob(chunks,{type:"video/webm"});if(!blob.size)throw Error("Compressed video was empty.");
+const ratio=Math.round((1-blob.size/file.size)*100);say("Compression complete: "+(file.size/1048576).toFixed(1)+"MB → "+(blob.size/1048576).toFixed(1)+"MB ("+(ratio>0?ratio+"% smaller":"re-encoded")+").");
+return {blob,name:file.name.replace(/\.[^.]+$/,".webm"),type:"video/webm",size:blob.size};
+}finally{video.pause();video.removeAttribute("src");video.load();URL.revokeObjectURL(sourceUrl);}
+}
 async function upload(bucket,path,file){
-const {error}=await db.storage.from(bucket).upload(path,file,{upsert:false});
+let uploadFile=file;
+if(file&&file.type&&file.type.startsWith("image/")){
+const before=file.size;uploadFile=await compressImageFile(file);
+if(uploadFile!==file){path=path.replace(/\.(jpe?g|png|gif|bmp|webp)$/i,".webp");console.info("Image compressed",before,"→",uploadFile.size);}
+}
+const {error}=await db.storage.from(bucket).upload(path,uploadFile,{upsert:false,contentType:uploadFile.type||undefined});
 if(error)throw error;
 return db.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }
@@ -667,7 +750,7 @@ try{
   $("totalCount").textContent=articles.length;
   $("publishedCount").textContent=articles.filter(a=>a.status==="published").length;
   $("draftCount").textContent=articles.filter(a=>a.status==="draft").length;
-  renderArticles();
+  renderArticles();renderNewspaperArticleOptions();
   if(currentRole==="admin")refreshScreenshotArticleOptions();
 }catch(err){
   console.error("loadArticles failed:",err);
@@ -706,6 +789,27 @@ $("journalist").value=a.journalist_id||"";
 $("articleFormHeading").textContent="Edit Article";$("articleSave").textContent="Update Article";
 $("articleCancel").classList.remove("hidden");switchTab("articles");window.scrollTo({top:0,behavior:"smooth"});
 }
+function renderNewspaperArticleOptions(){
+const select=$("newspaperArticle");if(!select)return;const current=select.value;
+select.innerHTML='<option value="">Choose an article…</option>';
+articles.forEach(article=>{const option=document.createElement("option");option.value=article.id;option.textContent=(article.status||"draft").toUpperCase()+" · "+(article.title||"Untitled");select.append(option);});
+if(articles.some(x=>String(x.id)===current))select.value=current;
+}
+function newspaperEscape(value){return String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function buildNewspaper(){
+const article=articles.find(x=>String(x.id)===$("newspaperArticle").value);if(!article){msg("newspaperMessage","Please select an article first.",true);return;}
+const paragraphs=String(article.content||"").replace(/\r/g,"").split(/\n{2,}/).map(x=>x.trim()).filter(Boolean);
+const body=paragraphs.length?paragraphs.map(p=>`<p>${newspaperEscape(p).replace(/\n/g,"<br>")}</p>`).join(""):`<p>${newspaperEscape(article.content||article.excerpt||"")}</p>`;
+const journalist= $("newspaperByline").value.trim()||article.journalist_name||article.author_name||"People's Choice News Desk";
+const date=$("newspaperDate").value?new Date($("newspaperDate").value+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+const image=article.image_url?`<img class="np-photo" src="${newspaperEscape(article.image_url)}" alt="Article photograph">`:"";
+$("newspaperPreview").innerHTML=`<article class="newspaper-sheet"><header class="np-masthead"><h1>${newspaperEscape($("newspaperMasthead").value||"PEOPLE'S CHOICE")}</h1><div class="np-edition">${newspaperEscape($("newspaperEdition").value||"THE VOICE OF THE PEOPLE · ZIMBABWE")}</div></header><div class="np-meta"><span>${newspaperEscape(date)}</span><span>${newspaperEscape(String(article.category||"News").replace(/-/g," ").toUpperCase())}</span><span>PEOPLE'S CHOICE MAGAZINE</span></div><div class="np-kicker">${newspaperEscape(String(article.section||article.category||"NEWS").replace(/-/g," ").toUpperCase())}</div><h2 class="np-headline">${newspaperEscape(article.title)}</h2><div class="np-deck">${newspaperEscape(article.excerpt||"")}</div><div class="np-byline">By ${newspaperEscape(journalist)} · People's Choice Magazine</div>${image}<div class="np-body">${body}</div><footer class="np-footer">PEOPLE'S CHOICE MAGAZINE · YOUR VOICE. YOUR STORIES. YOUR CHOICE.</footer></article>`;
+$("newspaperPrintBtn").disabled=false;msg("newspaperMessage","Newspaper preview generated. Use Print / Save as PDF to download a soft copy.");
+}
+$("newspaperPreviewBtn").onclick=buildNewspaper;
+$("newspaperPrintBtn").onclick=()=>{const sheet=$("newspaperPreview").querySelector(".newspaper-sheet");if(!sheet)return;const w=window.open("","_blank","width=1000,height=800");if(!w){msg("newspaperMessage","Please allow pop-ups for this dashboard, then try again.",true);return;}w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>People's Choice Newspaper</title><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;color:#171717;font-family:Georgia,'Times New Roman',serif}.newspaper-sheet{width:100%;padding:0}.np-masthead{text-align:center;border-bottom:5px double #171717;padding-bottom:12px;margin-bottom:14px}.np-masthead h1{font-size:36px;letter-spacing:1px;margin:0}.np-edition{font:700 10px Arial,sans-serif;letter-spacing:2px;margin-top:7px}.np-meta{display:flex;justify-content:space-between;border-bottom:1px solid #222;padding:7px 0;font:10px Arial,sans-serif}.np-kicker{font:700 10px Arial,sans-serif;letter-spacing:2px;color:#c02e76;margin:16px 0 8px}.np-headline{font-size:31px;line-height:1.05;margin:0 0 10px}.np-deck{font:italic 16px/1.4 Georgia,serif;border-bottom:1px solid #aaa;padding-bottom:12px}.np-byline{font:700 10px Arial,sans-serif;text-transform:uppercase;margin:12px 0}.np-photo{width:100%;max-height:360px;object-fit:cover;margin:8px 0 12px}.np-body{font:12px/1.65 Georgia,serif;column-count:2;column-gap:22px;text-align:justify}.np-body p{margin:0 0 10px;break-inside:avoid}.np-footer{border-top:3px double #222;margin-top:18px;padding-top:8px;text-align:center;font:9px Arial,sans-serif;letter-spacing:1px}@media print{img{print-color-adjust:exact}}</style></head><body>${sheet.outerHTML}<script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`);w.document.close();};
+$("newspaperDate").value=new Date().toISOString().slice(0,10);
+
 async function changeArticleStatus(a){
 const status=a.status==="published"?"draft":"published";
 if(!confirm("Change article status to "+status+"?"))return;
@@ -720,12 +824,15 @@ if(error)alert(error.message);else{if(editArticleId===a.id)resetArticle();loadAr
 ["searchArticles","statusFilter","categoryFilter"].forEach(id=>$(id).addEventListener(id==="searchArticles"?"input":"change",renderArticles));
 
 /* BANNER MANAGER */
-$("bannerImageUrl").oninput=()=>preview("bannerPreview",$("bannerImageUrl").value);
+let bannerVideoUrl=null;
+$("bannerImageUrl").oninput=()=>{preview("bannerPreview",$("bannerImageUrl").value);if($("bannerImageUrl").value.trim()){bannerVideoUrl=null;$("bannerVideoUrl").value="";$("bannerVideoFile").value="";preview("bannerVideoPreview","");}};
+$("bannerVideoUrl").oninput=()=>{const u=$("bannerVideoUrl").value.trim();if(u){$("bannerImageUrl").value="";$("bannerImageFile").value="";preview("bannerPreview","");preview("bannerVideoPreview",u);}};
 $("bannerImageFile").onchange=()=>{
 const f=$("bannerImageFile").files[0];if(!f)return;
 if(!f.type.startsWith("image/")||f.size>5*1024*1024){msg("bannerMessage","Image must be smaller than 5MB.",true);$("bannerImageFile").value="";return;}
-preview("bannerPreview",URL.createObjectURL(f));
+preview("bannerPreview",URL.createObjectURL(f));bannerVideoUrl=null;$("bannerVideoUrl").value="";$("bannerVideoFile").value="";preview("bannerVideoPreview","");
 };
+$("bannerVideoFile").onchange=()=>{const f=$("bannerVideoFile").files[0];if(!f)return;if(!["video/mp4","video/webm"].includes(f.type)||f.size>50*1024*1024){msg("bannerMessage","Banner video must be MP4/WebM and smaller than 50MB.",true);$("bannerVideoFile").value="";return;}bannerVideoUrl=null;$("bannerVideoUrl").value="";$("bannerImageUrl").value="";$("bannerImageFile").value="";preview("bannerPreview","");const u=URL.createObjectURL(f);$("bannerVideoPreview").src=u;$("bannerVideoPreview").classList.remove("hidden");$("bannerCompressStatus").textContent="Video will be re-encoded before it is uploaded.";};
 async function loadBanners(){
 if(currentRole!=="admin")return;
 const {data,error}=await db.from("banners").select("*").order("sort_order").order("created_at",{ascending:false});
@@ -741,7 +848,7 @@ $("bannerList").innerHTML="";
 if(!banners.length){$("bannerList").textContent="No banners yet.";return;}
 banners.forEach((x,i)=>{
 const d=document.createElement("div");d.className="media-item";
-const im=document.createElement("img");im.src=x.image_url||"";
+const im=document.createElement(x.video_url?"video":"img");im.src=x.video_url||x.image_url||"";if(x.video_url){im.muted=true;im.playsInline=true;im.controls=true;}
 const info=document.createElement("div");
 const h=document.createElement("h3");h.textContent=x.title;
 const p=document.createElement("p");p.textContent=x.subtitle||"";
@@ -757,16 +864,16 @@ info.append(edit,toggle,up,down,del);d.append(im,info);$("bannerList").append(d)
 });
 }
 function resetBanner(){
-$("bannerForm").reset();editBannerId=null;bannerImage=null;
+$("bannerForm").reset();editBannerId=null;bannerImage=null;bannerVideoUrl=null;$("bannerCompressStatus").textContent="";preview("bannerVideoPreview","");
 $("bannerFormHeading").textContent="Add Banner";$("bannerSave").textContent="Save Banner";
 $("bannerCancel").classList.add("hidden");preview("bannerPreview","");
 }
 function editBanner(x){
-editBannerId=x.id;bannerImage=x.image_url;
+editBannerId=x.id;bannerImage=x.image_url;bannerVideoUrl=x.video_url||null;
 $("bannerTitle").value=x.title||"";$("bannerSubtitle").value=x.subtitle||"";
-$("bannerLabel").value=x.label||"";$("bannerImageUrl").value=x.image_url||"";
+$("bannerLabel").value=x.label||"";$("bannerImageUrl").value=x.image_url||"";$("bannerVideoUrl").value=x.video_url||"";
 $("bannerLink").value=x.link_url||"";$("bannerOrder").value=x.sort_order||0;
-$("bannerActive").checked=!!x.is_active;preview("bannerPreview",x.image_url);
+$("bannerActive").checked=!!x.is_active;preview("bannerPreview",x.image_url);preview("bannerVideoPreview",x.video_url);
 $("bannerFormHeading").textContent="Edit Banner";$("bannerSave").textContent="Update Banner";
 $("bannerCancel").classList.remove("hidden");
 }
@@ -774,16 +881,13 @@ $("bannerCancel").onclick=resetBanner;
 $("bannerForm").onsubmit=async e=>{
 e.preventDefault();const b=$("bannerSave");b.disabled=true;
 try{
-let image=bannerImage,f=$("bannerImageFile").files[0];
-if(f){
-if(!f.type.startsWith("image/")||f.size>5*1024*1024)throw Error("Banner image must be smaller than 5MB.");
-image=await upload("article-images","banners/"+currentUser.id+"/"+Date.now()+"-"+fileName(f.name),f);
-}else if($("bannerImageUrl").value.trim()){
-if(!validUrl($("bannerImageUrl").value))throw Error("Invalid banner image URL.");
-image=$("bannerImageUrl").value.trim();
-}
-if(!image)throw Error("Please provide a banner image.");
-const row={title:$("bannerTitle").value.trim(),subtitle:$("bannerSubtitle").value.trim(),label:$("bannerLabel").value.trim()||"FEATURED",image_url:image,link_url:$("bannerLink").value.trim()||"#",sort_order:+$("bannerOrder").value||0,is_active:$("bannerActive").checked,updated_at:new Date().toISOString()};
+let image=bannerImage,video=bannerVideoUrl;const f=$("bannerImageFile").files[0],vf=$("bannerVideoFile").files[0];
+if(vf){if(!["video/mp4","video/webm"].includes(vf.type)||vf.size>50*1024*1024)throw Error("Banner video must be MP4/WebM and smaller than 50MB.");const compressed=await compressVideoForWeb(vf,"bannerCompressStatus");video=await upload("videos","banners/"+currentUser.id+"/"+Date.now()+"-"+fileName(compressed.name),new File([compressed.blob],compressed.name,{type:compressed.type}));image=null;}
+else if($("bannerVideoUrl").value.trim()){if(!validUrl($("bannerVideoUrl").value))throw Error("Invalid banner video URL.");video=$("bannerVideoUrl").value.trim();image=null;}
+else if(f){if(!f.type.startsWith("image/")||f.size>5*1024*1024)throw Error("Banner image must be smaller than 5MB.");image=await upload("article-images","banners/"+currentUser.id+"/"+Date.now()+"-"+fileName(f.name),f);video=null;}
+else if($("bannerImageUrl").value.trim()){if(!validUrl($("bannerImageUrl").value))throw Error("Invalid banner image URL.");image=$("bannerImageUrl").value.trim();video=null;}
+if(!image&&!video)throw Error("Please provide either an image or a video for this banner.");
+const row={title:$("bannerTitle").value.trim(),subtitle:$("bannerSubtitle").value.trim(),label:$("bannerLabel").value.trim()||"FEATURED",image_url:image,video_url:video,link_url:$("bannerLink").value.trim()||"#",sort_order:+$("bannerOrder").value||0,is_active:$("bannerActive").checked,updated_at:new Date().toISOString()};
 const r=editBannerId?await db.from("banners").update(row).eq("id",editBannerId):await db.from("banners").insert(row);
 if(r.error)throw r.error;
 resetBanner();await loadBanners();msg("bannerMessage","Banner saved.");
@@ -866,7 +970,7 @@ try{
 let vu=videoUrl,tu=thumbnailUrl;const vf=$("videoFile").files[0],tf=$("thumbnailFile").files[0];
 if(vf){
 if(!["video/mp4","video/webm"].includes(vf.type)||vf.size>50*1024*1024)throw Error("Video must be MP4/WebM and smaller than 50MB.");
-vu=await upload("magazine-videos",currentUser.id+"/"+Date.now()+"-"+fileName(vf.name),vf);
+const compressed=await compressVideoForWeb(vf,"videoCompressStatus");vu=await upload("magazine-videos",currentUser.id+"/"+Date.now()+"-"+fileName(compressed.name),new File([compressed.blob],compressed.name,{type:compressed.type}));
 }
 if(tf){
 if(!tf.type.startsWith("image/")||tf.size>5*1024*1024)throw Error("Thumbnail must be smaller than 5MB.");
@@ -1959,7 +2063,7 @@ advertPanel.innerHTML=`
 <label>Brand name</label><input id="advertBrand" required maxlength="150">
 <label>Advert title (optional)</label><input id="advertTitle" maxlength="200">
 <label>Media type</label><select id="advertType"><option value="image">Image</option><option value="video">Video</option></select>
-<label>Upload media (image or MP4 video)</label><input id="advertFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4">
+<label>Upload media (image or MP4/WebM video; video is re-encoded to 720p WebM)</label><input id="advertFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"><div id="advertCompressStatus" class="compress-status" aria-live="polite"></div>
 <label>Or paste media URL</label><input id="advertMediaUrl" type="url" placeholder="https://...">
 <label>Destination link (optional)</label><input id="advertTarget" type="url" placeholder="https://brand...">
 <label>Placement</label><select id="advertPlacement"><option value="homepage">Homepage</option><option value="articles">Articles</option><option value="top10">Top 10 Chart</option><option value="all">All pages</option></select>
@@ -2003,8 +2107,8 @@ e.preventDefault();if(currentRole!=="admin")return;
 const btn=e.submitter;btn.disabled=true;
 try{
 let mediaUrl=$("advertMediaUrl").value.trim();const type=$("advertType").value;const file=$("advertFile").files[0];
-if(file){const allowed=type==="video"?file.type==="video/mp4":["image/jpeg","image/png","image/webp"].includes(file.type);if(!allowed)throw new Error("Choose a supported file for the selected media type.");
-const path=`${Date.now()}-${fileName(file.name)}`;mediaUrl=await upload("advert-media",path,file);}
+if(file){const allowed=type==="video"?["video/mp4","video/webm"].includes(file.type):["image/jpeg","image/png","image/webp"].includes(file.type);if(!allowed)throw new Error("Choose a supported file for the selected media type.");
+let uploadFile=file;if(type==="video"){const compressed=await compressVideoForWeb(file,"advertCompressStatus");uploadFile=new File([compressed.blob],compressed.name,{type:compressed.type});}const path=`${Date.now()}-${fileName(uploadFile.name)}`;mediaUrl=await upload("advert-media",path,uploadFile);}
 if(!mediaUrl)throw new Error("Upload a media file or enter a media URL.");if(!validUrl(mediaUrl))throw new Error("Media URL must be a valid HTTP or HTTPS URL.");
 const row={brand_name:$('advertBrand').value.trim(),title:$('advertTitle').value.trim()||null,media_type:type,image_url:type==="image"?mediaUrl:null,video_url:type==="video"?mediaUrl:null,target_url:$('advertTarget').value.trim()||null,placement:$('advertPlacement').value,status:$('advertStatus').value,start_date:$('advertStart').value||null,end_date:$('advertEnd').value||null};
 const id=$('advertId').value;const result=id?await db.from("advertisements").update(row).eq("id",id):await db.from("advertisements").insert(row);
@@ -2107,54 +2211,4 @@ function dsLoad(){
     dsMastFont:["ds_mast_font","Playfair Display"],
     dsStoryFont:["ds_story_font","Space Grotesk"],
     dsArticleFont:["ds_article_font","Source Serif 4"],
-    dsHeadlineBold:["ds_headline_bold","700"],dsArticleBg:["ds_article_bg","#f5f5f5"],dsArticleCard:["ds_article_card","#ffffff"],dsArticleHeadlineColor:["ds_article_headline_color","#171717"],dsArticleBodyColor:["ds_article_body_color","#292929"],dsArticleExcerptColor:["ds_article_excerpt_color","#333333"],dsArticleCategoryColor:["ds_article_category_color","#e7549b"],dsArticleMetaColor:["ds_article_meta_color","#777777"],dsArticleAccent:["ds_article_accent","#e7549b"],dsArticleHeadlineBold:["ds_article_headline_bold","700"]
-  };
-  Object.entries(independentDefaults).forEach(([id,[key,fallback]])=>{
-    const value=settings[key]||fallback;
-    if($(id))$(id).value=value;
-  });
-  dsUpdate();
-}
-dsLoad();
-function dsResetValues(){
-const defaults={dsPrimary:'#e7549b',dsDark:'#171717',dsBg:'#f5f5f5',dsCard:'#ffffff',dsText:'#171717',dsHeadline:'#171717',dsBorder:'#dddddd',dsFont:'Arial',dsHeadlineSize:38,dsBodySize:16,dsNavSize:14,dsRadius:10,dsWidth:1200,dsSpace:24,dsGap:12};
-Object.entries(defaults).forEach(([id,value])=>$(id).value=value);
-$('dsDevice').value='desktop';$('dsCustomWidth').value=1200;
-$('dsTopbarBg').value='#171717';$('dsTopbarText').value='#ffffff';$('dsMastBg').value='#ffffff';$('dsMastText').value='#171717';$('dsLatestColor').value='#171717';$('dsTopColor').value='#171717';$('dsSectionColor').value='#171717';$('dsMastFont').value='Playfair Display';$('dsStoryFont').value='Space Grotesk';$('dsArticleFont').value='Source Serif 4';$('dsHeadlineBold').value='700';$('dsArticleBg').value='#f5f5f5';$('dsArticleCard').value='#ffffff';$('dsArticleHeadlineColor').value='#171717';$('dsArticleBodyColor').value='#292929';$('dsArticleExcerptColor').value='#333333';$('dsArticleCategoryColor').value='#e7549b';$('dsArticleMetaColor').value='#777777';$('dsArticleAccent').value='#e7549b';$('dsArticleHeadlineBold').value='700';dsUpdate();
-return defaults;
-}
-$('dsReset').addEventListener('click',async()=>{
-  try {
-    if(currentRole!=='admin'){msg('dsMessage','Administrator permission required.',true);return;}
-    const d=dsResetValues();
-    const changes={ds_primary:d.dsPrimary,ds_dark:d.dsDark,ds_bg:d.dsBg,ds_card:d.dsCard,ds_text:d.dsText,ds_headline:d.dsHeadline,ds_border:d.dsBorder,ds_font:d.dsFont,ds_headline_size:d.dsHeadlineSize,ds_body_size:d.dsBodySize,ds_nav_size:d.dsNavSize,ds_radius:d.dsRadius,ds_width:d.dsWidth,ds_space:d.dsSpace,ds_gap:d.dsGap,ds_topbar_bg:"#171717",ds_topbar_text:"#ffffff",ds_mast_bg:"#ffffff",ds_mast_text:"#171717",ds_latest_color:"#171717",ds_top_color:"#171717",ds_section_color:"#171717",ds_headline_bold:"700",ds_article_bg:"#f5f5f5",ds_article_card:"#ffffff",ds_article_headline_color:"#171717",ds_article_body_color:"#292929",ds_article_excerpt_color:"#333333",ds_article_category_color:"#e7549b",ds_article_meta_color:"#777777",ds_article_accent:"#e7549b",ds_article_headline_bold:"700",ds_mast_font:"Playfair Display",ds_story_font:"Space Grotesk",ds_article_font:"Source Serif 4"};
-    await saveExtraSettings(changes,'dsMessage');
-  } catch(err) { msg('dsMessage','Reset failed: '+(err?.message||err),true); }
-});
-$('dsSave').addEventListener('click',async()=>{
-  try {
-    if(currentRole!=='admin'){msg('dsMessage','Administrator permission required.',true);return;}
-    const changes={
-      ds_primary:$('dsPrimary').value,ds_dark:$('dsDark').value,ds_bg:$('dsBg').value,
-      ds_card:$('dsCard').value,ds_text:$('dsText').value,ds_headline:$('dsHeadline').value,
-      ds_border:$('dsBorder').value,ds_font:$('dsFont').value,
-      ds_headline_size:+$('dsHeadlineSize').value,ds_body_size:+$('dsBodySize').value,
-      ds_nav_size:+$('dsNavSize').value,ds_radius:+$('dsRadius').value,
-      ds_width:+$('dsWidth').value,ds_space:+$('dsSpace').value,ds_gap:+$('dsGap').value,
-      ds_topbar_bg:$('dsTopbarBg').value,ds_topbar_text:$('dsTopbarText').value,
-      ds_mast_bg:$('dsMastBg').value,ds_mast_text:$('dsMastText').value,
-      ds_latest_color:$('dsLatestColor').value,ds_top_color:$('dsTopColor').value,
-      ds_section_color:$('dsSectionColor').value,ds_headline_bold:$('dsHeadlineBold').value,ds_article_bg:$('dsArticleBg').value,ds_article_card:$('dsArticleCard').value,ds_article_headline_color:$('dsArticleHeadlineColor').value,ds_article_body_color:$('dsArticleBodyColor').value,ds_article_excerpt_color:$('dsArticleExcerptColor').value,ds_article_category_color:$('dsArticleCategoryColor').value,ds_article_meta_color:$('dsArticleMetaColor').value,ds_article_accent:$('dsArticleAccent').value,ds_article_headline_bold:$('dsArticleHeadlineBold').value,ds_mast_font:$('dsMastFont').value,
-      ds_story_font:$('dsStoryFont').value,ds_article_font:$('dsArticleFont').value
-    };
-    await saveExtraSettings(changes,'dsMessage');
-  } catch(err) { msg('dsMessage','Save failed: '+(err?.message||err),true); }
-});
-let importedHtml='';$('dsImport').onchange=async()=>{const f=$('dsImport').files[0];if(!f)return;if(f.size>5*1024*1024){$('dsImportInfo').textContent='Please choose a file smaller than 5MB.';return;}importedHtml=await f.text();$('dsImportedFrame').srcdoc=importedHtml;$('dsImportedFrame').classList.remove('hidden');$('dsSample').classList.add('hidden');$('dsSaveImported').disabled=false;$('dsImportInfo').textContent='Preview loaded: '+f.name+' (scripts disabled in preview)'};
-$('dsSaveImported').onclick=async()=>{if(!importedHtml)return;await saveExtraSettings({imported_template_html:importedHtml,imported_template_name:$('dsImport').files[0]?.name||'Imported template'},'dsMessage')};
-$('dsSample').classList.remove('hidden');$('dsImportedFrame').classList.add('hidden');
-
-startDashboard();
-</script>
-</body>
-   </html>
+    dsHeadlineBold:["ds_headline_bold","700"],dsArticleBg:["ds_article_bg","#f5f5f5"],dsArticle
