@@ -1044,7 +1044,7 @@ $("bannerForm").onsubmit=async e=>{
 e.preventDefault();const b=$("bannerSave");b.disabled=true;
 try{
 let image=bannerImage,video=bannerVideoUrl;const f=$("bannerImageFile").files[0],vf=$("bannerVideoFile").files[0];
-if(vf){if(!["video/mp4","video/webm"].includes(vf.type)||vf.size>50*1024*1024)throw Error("Banner video must be MP4/WebM and smaller than 50MB.");const compressed=await compressVideoForWeb(vf,"bannerCompressStatus");video=await upload("videos","banners/"+currentUser.id+"/"+Date.now()+"-"+fileName(compressed.name),new File([compressed.blob],compressed.name,{type:compressed.type}));image=null;}
+if(vf){if(!["video/mp4","video/webm"].includes(vf.type)||vf.size>50*1024*1024)throw Error("Banner video must be MP4/WebM and smaller than 50MB.");const compressed=await compressVideoForWeb(vf,"bannerCompressStatus");video=await upload("magazine-videos","banners/"+currentUser.id+"/"+Date.now()+"-"+fileName(compressed.name),new File([compressed.blob],compressed.name,{type:compressed.type}));image=null;}
 else if($("bannerVideoUrl").value.trim()){if(!validUrl($("bannerVideoUrl").value))throw Error("Invalid banner video URL.");video=$("bannerVideoUrl").value.trim();image=null;}
 else if(f){if(!f.type.startsWith("image/")||f.size>5*1024*1024)throw Error("Banner image must be smaller than 5MB.");image=await upload("article-images","banners/"+currentUser.id+"/"+Date.now()+"-"+fileName(f.name),f);video=null;}
 else if($("bannerImageUrl").value.trim()){if(!validUrl($("bannerImageUrl").value))throw Error("Invalid banner image URL.");image=$("bannerImageUrl").value.trim();video=null;}
