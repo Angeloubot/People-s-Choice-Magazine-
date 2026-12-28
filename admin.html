@@ -472,7 +472,7 @@ label,button{font-weight:800}
 
 <section class="panel tab" id="tab-newspaper">
 <h2>Newspaper Studio</h2>
-<p class="help">Turn a published or draft article into a newspaper-style edition. Choose an article, review the layout, then print or save it as a PDF.</p>
+<p class="help">Create a newspaper edition from any published or draft article. Customize the newspaper type, paper size, masthead, colours, fonts, columns, photographs and spacing. The PDF export is designed to match the preview.</p>
 <label>Select news article</label><select id="newspaperArticle"><option value="">Loading articles…</option></select>
 <div class="row"><div><label>Newspaper masthead</label><input id="newspaperMasthead" value="PEOPLE'S CHOICE"></div><div><label>Edition line</label><input id="newspaperEdition" value="THE VOICE OF THE PEOPLE · ZIMBABWE"></div></div>
 <div class="row"><div><label>Issue date</label><input id="newspaperDate" type="date"></div><div><label>Byline override (optional)</label><input id="newspaperByline" placeholder="Use article journalist / author"></div></div>
@@ -2357,25 +2357,77 @@ const designStudioMarkup=`
 $('tab-design').innerHTML=designStudioMarkup;
 const dsIds=['dsPrimary','dsDark','dsBg','dsCard','dsText','dsHeadline','dsBorder','dsFont','dsHeadlineSize','dsBodySize','dsNavSize','dsRadius','dsWidth','dsSpace','dsGap'];
 function dsDefaults(){return{dsPrimary:settings.ds_primary||settings.theme_primary||'#e7549b',dsDark:settings.ds_dark||settings.theme_dark||'#171717',dsBg:settings.ds_bg||settings.theme_background||'#f5f5f5',dsCard:settings.ds_card||'#ffffff',dsText:settings.ds_text||settings.theme_text||'#171717',dsHeadline:settings.ds_headline||settings.theme_text||'#171717',dsBorder:settings.ds_border||'#dddddd',dsFont:settings.ds_font||settings.font_family||'Arial',dsHeadlineSize:settings.ds_headline_size||38,dsBodySize:settings.ds_body_size||16,dsNavSize:settings.ds_nav_size||14,dsRadius:settings.ds_radius||10,dsWidth:settings.ds_width||1200,dsSpace:settings.ds_space||24,dsGap:settings.ds_gap||12}}
-function dsUpdate(){const v={};dsIds.forEach(id=>v[id]=$(id).value);const sample=$('dsSample');sample.style.background=v.dsBg;sample.style.color=v.dsText;sample.style.fontFamily=v.dsFont;const sampleTopbar=sample.querySelector('.ds-sample-topbar');if(sampleTopbar){sampleTopbar.style.background=$('dsTopbarBg').value;sampleTopbar.style.color=$('dsTopbarText').value;sampleTopbar.style.padding='8px 12px';sampleTopbar.style.fontSize='12px';}sample.querySelector('header').style.background=v.dsBg;
-sample.style.color=v.dsText;
-sample.style.fontFamily=v.dsFont;
-sample.style.maxWidth=v.dsWidth+'px';
 
-sample.querySelector('.ds-header').style.background=v.dsDark;
-sample.querySelector('.ds-header').style.color=v.dsCard;
-sample.querySelector('.ds-headline').style.color=v.dsHeadline;
-sample.querySelector('.ds-headline').style.fontSize=v.dsHeadlineSize+'px';
-sample.querySelector('.ds-body').style.fontSize=v.dsBodySize+'px';
-sample.querySelector('.ds-nav').style.fontSize=v.dsNavSize+'px';
-sample.querySelector('.ds-card').style.background=v.dsCard;
-sample.querySelector('.ds-card').style.border='1px solid '+v.dsBorder;
-sample.querySelector('.ds-card').style.borderRadius=v.dsRadius+'px';
-sample.querySelector('.ds-cards').style.gap=v.dsGap+'px';
-sample.querySelector('.ds-cards').style.padding=v.dsSpace+'px';
-sample.style.margin='auto';
+function dsUpdate(){
+  const v={};
+  dsIds.forEach(id=>v[id]=$(id).value);
 
-const outputIds={
+  const sample=$('dsSample');
+  sample.style.background=v.dsBg;
+  sample.style.color=v.dsText;
+  sample.style.fontFamily=v.dsFont;
+
+  const sampleTopbar=sample.querySelector('.ds-sample-topbar');
+  if(sampleTopbar){
+    sampleTopbar.style.background=$('dsTopbarBg').value;
+    sampleTopbar.style.color=$('dsTopbarText').value;
+    sampleTopbar.style.padding='8px 12px';
+    sampleTopbar.style.fontSize='12px';
+  }
+
+  sample.querySelector('header').style.background=v.dsDark;
+  sample.querySelector('header').style.color='#fff';
+  sample.querySelector('nav').style.background=v.dsDark;
+  sample.querySelector('nav').style.fontSize=v.dsNavSize+'px';
+
+  sample.querySelector('.hero').style.background=v.dsCard;
+  sample.querySelector('.hero').style.padding=v.dsSpace+'px';
+
+  sample.querySelector('h1').style.color=v.dsHeadline;
+  sample.querySelector('h1').style.fontSize=v.dsHeadlineSize+'px';
+
+  const sampleArticleHeadline=sample.querySelector('.ds-sample-article-headline');
+  if(sampleArticleHeadline){
+    sampleArticleHeadline.style.color=$('dsLatestColor').value;
+    sampleArticleHeadline.style.fontFamily=$('dsStoryFont').value+',sans-serif';
+    sampleArticleHeadline.style.fontWeight=$('dsHeadlineBold').value;
+  }
+
+  const articlePreviewCard=sample.querySelector('.cards article');
+  if(articlePreviewCard){
+    articlePreviewCard.style.background=$('dsArticleCard').value;
+    articlePreviewCard.style.color=$('dsArticleBodyColor').value;
+  }
+
+  sample.querySelectorAll('p').forEach(p=>{
+    p.style.fontSize=v.dsBodySize+'px';
+  });
+
+  sample.querySelectorAll('article').forEach(a=>{
+    a.style.background=v.dsCard;
+    a.style.borderColor=v.dsBorder;
+    a.style.borderRadius=v.dsRadius+'px';
+  });
+
+  sample.querySelectorAll('button').forEach(b=>{
+    b.style.background=v.dsPrimary;
+  });
+
+  const articlePreview=sample.querySelector('.ds-sample-article-headline');
+  if(articlePreview){
+    articlePreview.style.fontWeight=$('dsHeadlineBold').value;
+  }
+
+  sample.style.setProperty('--ds-article-bg',$('dsArticleBg').value);
+  sample.style.setProperty('--ds-article-card',$('dsArticleCard').value);
+
+  sample.querySelector('.cards').style.gap=v.dsGap+'px';
+  sample.querySelector('.cards').style.padding=v.dsSpace+'px';
+
+  sample.style.maxWidth=v.dsWidth+'px';
+  sample.style.margin='auto';
+
+  const outputIds={
     dsHeadlineSize:'dsHeadlineOut',
     dsBodySize:'dsBodyOut',
     dsNavSize:'dsNavOut',
@@ -2383,108 +2435,105 @@ const outputIds={
     dsWidth:'dsWidthOut',
     dsSpace:'dsSpaceOut',
     dsGap:'dsGapOut'
-};
+  };
 
-Object.entries(outputIds).forEach(([id,out])=>{
-    if($(out))$(out).textContent=$(id).value+'px';
-});
+  Object.entries(outputIds).forEach(([id,out])=>{
+    $(out).textContent=$(id).value+'px';
+  });
 
-let width=Number($('dsCustomWidth')?.value)||Number(v.dsWidth)||1200;
-const device=$('dsDevice')?.value||'desktop';
+  let width=Number($('dsCustomWidth').value)||1200;
+  const device=$('dsDevice').value;
 
-if(device==='phone')width=390;
-else if(device==='tablet')width=768;
-else if(device==='desktop')width=1200;
+  if(device==='phone')width=390;
+  else if(device==='tablet')width=768;
+  else if(device==='desktop')width=1200;
 
-if($('dsCustomWidth'))$('dsCustomWidth').value=width;
-if($('dsFrame'))$('dsFrame').style.width='100%';
-if($('dsSample'))$('dsSample').style.width=Math.min(width,$('dsFrame')?.clientWidth||width)+'px';
-if($('dsPreviewLabel'))$('dsPreviewLabel').textContent=device+' · '+width+'px';
+  $('dsCustomWidth').value=width;
+  $('dsFrame').style.width='100%';
+  $('dsSample').style.width=Math.min(width,$('dsFrame').clientWidth||width)+'px';
+  $('dsPreviewLabel').textContent=device+' · '+width+'px';
 }
 
 dsIds.forEach(id=>{
-    if($(id))$(id).addEventListener('input',dsUpdate);
+  $(id).addEventListener('input',dsUpdate);
 });
 
 [
-    'dsTopbarBg',
-    'dsTopbarText',
-    'dsMastBg',
-    'dsMastText',
-    'dsLatestColor',
-    'dsTopColor',
-    'dsSectionColor',
-    'dsMastFont',
-    'dsStoryFont',
-    'dsArticleFont',
-    'dsHeadlineBold',
-    'dsArticleBg',
-    'dsArticleCard',
-    'dsArticleHeadlineColor',
-    'dsArticleBodyColor',
-    'dsArticleExcerptColor',
-    'dsArticleCategoryColor',
-    'dsArticleMetaColor',
-    'dsArticleAccent',
-    'dsArticleHeadlineBold'
+  'dsTopbarBg',
+  'dsTopbarText',
+  'dsMastBg',
+  'dsMastText',
+  'dsLatestColor',
+  'dsTopColor',
+  'dsSectionColor',
+  'dsMastFont',
+  'dsStoryFont',
+  'dsArticleFont',
+  'dsHeadlineBold',
+  'dsArticleBg',
+  'dsArticleCard',
+  'dsArticleHeadlineColor',
+  'dsArticleBodyColor',
+  'dsArticleExcerptColor',
+  'dsArticleCategoryColor',
+  'dsArticleMetaColor',
+  'dsArticleAccent',
+  'dsArticleHeadlineBold'
 ].forEach(id=>{
-    if($(id))$(id).addEventListener('input',dsUpdate);
+  $(id).addEventListener('input',dsUpdate);
 });
 
-if($('dsDevice')){
-    $('dsDevice').onchange=()=>{
-        const d=$('dsDevice').value;
+$('dsDevice').onchange=()=>{
+  const d=$('dsDevice').value;
 
-        if(d==='phone')$('dsCustomWidth').value=390;
-        else if(d==='tablet')$('dsCustomWidth').value=768;
-        else if(d==='desktop')$('dsCustomWidth').value=1200;
+  if(d==='phone')$('dsCustomWidth').value=390;
+  else if(d==='tablet')$('dsCustomWidth').value=768;
+  else if(d==='desktop')$('dsCustomWidth').value=1200;
 
-        dsUpdate();
-    };
-}
+  dsUpdate();
+};
 
-if($('dsCustomWidth')){
-    $('dsCustomWidth').oninput=()=>{
-        if($('dsDevice'))$('dsDevice').value='custom';
-        dsUpdate();
-    };
-}
+$('dsCustomWidth').oninput=()=>{
+  $('dsDevice').value='custom';
+  dsUpdate();
+};
 
 function dsLoad(){
-    const v=dsDefaults();
+  const v=dsDefaults();
 
-    dsIds.forEach(id=>{
-        if($(id))$(id).value=v[id];
-    });
+  dsIds.forEach(id=>{
+    $(id).value=v[id];
+  });
 
-    const independentDefaults={
-        dsTopbarBg:["ds_topbar_bg","#171717"],
-        dsTopbarText:["ds_topbar_text","#ffffff"],
-        dsMastBg:["ds_mast_bg","#ffffff"],
-        dsMastText:["ds_mast_text","#171717"],
-        dsLatestColor:["ds_latest_color","#171717"],
-        dsTopColor:["ds_top_color","#171717"],
-        dsSectionColor:["ds_section_color","#171717"],
-        dsMastFont:["ds_mast_font","Playfair Display"],
-        dsStoryFont:["ds_story_font","Space Grotesk"],
-        dsArticleFont:["ds_article_font","Source Serif 4"],
-        dsHeadlineBold:["ds_headline_bold","700"],
-        dsArticleBg:["ds_article_bg","#f5f5f5"],
-        dsArticleCard:["ds_article_card","#ffffff"],
-        dsArticleHeadlineColor:["ds_article_headline_color","#171717"],
-        dsArticleBodyColor:["ds_article_body_color","#292929"],
-        dsArticleExcerptColor:["ds_article_excerpt_color","#333333"],
-        dsArticleCategoryColor:["ds_article_category_color","#e7549b"],
-        dsArticleMetaColor:["ds_article_meta_color","#777777"],
-        dsArticleAccent:["ds_article_accent","#e7549b"],
-        dsArticleHeadlineBold:["ds_article_headline_bold","700"]
-    };
+  const independentDefaults={
+    dsTopbarBg:['ds_topbar_bg','#171717'],
+    dsTopbarText:['ds_topbar_text','#ffffff'],
+    dsMastBg:['ds_mast_bg','#ffffff'],
+    dsMastText:['ds_mast_text','#171717'],
+    dsLatestColor:['ds_latest_color','#171717'],
+    dsTopColor:['ds_top_color','#171717'],
+    dsSectionColor:['ds_section_color','#171717'],
+    dsMastFont:['ds_mast_font','Playfair Display'],
+    dsStoryFont:['ds_story_font','Space Grotesk'],
+    dsArticleFont:['ds_article_font','Source Serif 4'],
+    dsHeadlineBold:['ds_headline_bold','700'],
+    dsArticleBg:['ds_article_bg','#f5f5f5'],
+    dsArticleCard:['ds_article_card','#ffffff'],
+    dsArticleHeadlineColor:['ds_article_headline_color','#171717'],
+    dsArticleBodyColor:['ds_article_body_color','#292929'],
+    dsArticleExcerptColor:['ds_article_excerpt_color','#333333'],
+    dsArticleCategoryColor:['ds_article_category_color','#e7549b'],
+    dsArticleMetaColor:['ds_article_meta_color','#777777'],
+    dsArticleAccent:['ds_article_accent','#e7549b'],
+    dsArticleHeadlineBold:['ds_article_headline_bold','700']
+  };
 
-    Object.entries(independentDefaults).forEach(([id,[key,fallback]])=>{
-        if($(id))$(id).value=settings[key]||fallback;
-    });
+  Object.entries(independentDefaults).forEach(([id,[key,fallback]])=>{
+    const value=settings[key]||fallback;
+    if($(id))$(id).value=value;
+  });
 
-    dsUpdate();
+  dsUpdate();
 }
 
 dsLoad();
@@ -2492,7 +2541,7 @@ dsLoad();
 startDashboard();
 </script>
 
-<script src="newspaper-studio-upgrade.js"></script>
+<script src="newspaper-studio-upgrade.js?v=20261228-2"></script>
 
 </body>
 </html>
