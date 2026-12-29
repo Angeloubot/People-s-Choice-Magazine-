@@ -266,7 +266,6 @@ label,button{font-weight:800}
 <div class="full"><label>Page text / caption</label><textarea id="pfPageBody" rows="4" placeholder="Write the page text or caption..."></textarea></div>
 <div class="full"><button type="button" id="pfAddPage">Add page</button></div>
 </div>
-<h3>Edition pages</h3><div id="pfPageDrafts" class="help">No pages added yet.</div>
 </div>
 <div class="check" style="margin:16px 0"><input id="pfFeatured" type="checkbox"><label for="pfFeatured">Feature this edition</label></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="pfSave">Save edition as draft</button><button type="button" id="pfReset" class="secondary">Clear form</button></div>
@@ -2404,7 +2403,7 @@ const designStudioMarkup=`
 .ds-controls label{display:block;margin-top:12px}.ds-controls input[type=range]{padding:0;margin:8px 0 4px}.ds-controls input[type=color]{height:42px}
 .ds-preview-area{min-width:0}.ds-preview-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .ds-frame{border:1px solid #ccc;border-radius:12px;overflow:auto;background:#fff;min-height:400px;max-height:75vh}
-.ds-sample{font-family:Arial;min-height:480px}.ds-sample header{display::flex;justify-content:space-between;align-items:center}.ds-sample nav{padding:12px;background:#111;color:white}.ds-sample .hero{padding:40px 24px}.ds-sample .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:20px}.ds-sample article{padding:16px;border:1px solid #ddd;border-radius:8px}.ds-sample-article-headline{margin:10px 0;color:#171717;font-size:20px;font-weight:700}.ds-sample button{margin-top:12px}
+.ds-sample{font-family:Arial;min-height:480px}.ds-sample header{display:flex;justify-content:space-between;align-items:center}.ds-sample nav{padding:12px;background:#111;color:white}.ds-sample .hero{padding:40px 24px}.ds-sample .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:20px}.ds-sample article{padding:16px;border:1px solid #ddd;border-radius:8px}.ds-sample-article-headline{margin:10px 0;color:#171717;font-size:20px;font-weight:700}.ds-sample button{margin-top:12px}
 @media(max-width:850px){.ds-wrap{grid-template-columns:1fr}.ds-controls{max-height:none}.ds-frame{max-height:65vh}.ds-sample .cards{grid-template-columns:1fr}}
 </style>
 <h2>Design Studio</h2><p class="help">Fine-tune the look using a preview. These settings are saved separately and do not replace your article, chart, video, or Supabase code.</p>
@@ -2755,16 +2754,17 @@ $("pfSave").onclick=async()=>{
     for(const file of extraFiles)pages.push({title:file.name.replace(/\.[^.]+$/, ""),image_url:await pfUpload(file,"pages"),body:""});
     const payload={title,subtitle:$("pfSubtitle").value.trim(),location:$("pfLocation").value.trim(),issue_date:$("pfDate").value||null,cover_url:cover,source_type:pdfUrl?"pdf":"studio",source_pdf_url:pdfUrl||null,pages,status:"draft",is_featured:$("pfFeatured").checked,updated_at:new Date().toISOString()};
     let result;
-    if(pfEditId)result=await db.from("portfolio_editions").update(payload).eq("id",pfEditId);
-    else result=await db.from("portfolio_editions").insert(payload);
+    if(pfEditId)result=await db.from("portfolio_editions").update(payload).eq("id",pfEditId).select("id").single();
+    else result=await db.from("portfolio_editions").insert(payload).select("id").single();
     if(result.error)throw result.error;
-    pfNotice("Edition saved as draft.");pfReset();await pfLoadEditions();
+    if(!result.data?.id)throw Error("Supabase did not confirm the saved edition. Check the portfolio_editions table permissions.");
+    pfNotice("Edition saved as draft. You can now publish it from Saved editions.");pfReset();await pfLoadEditions();
   }catch(err){pfNotice("Save failed: "+(err.message||err),true);}
 };
 async function pfLoadEditions(){
   const box=$("pfEditionList");box.textContent="Loading editions…";
   const {data,error}=await db.from("portfolio_editions").select("*").order("issue_date",{ascending:false});
-  if(error){box.textContent="Could not load editions: "+error.message;return;}
+  if(error){box.textContent="Could not load editions: "+error.message;pfNotice("Could not load saved editions: "+error.message,true);return;}
   box.innerHTML="";
   if(!data||!data.length){box.textContent="No editions have been saved yet.";return;}
   data.forEach(edition=>{
@@ -2836,7 +2836,7 @@ $("pfDate").value=new Date().toISOString().slice(0,10);pfRenderPages();pfRenderA
 
 
 
-startDashboard();
+startDashboard().then(()=>{if(currentRole==="admin")pfLoadEditions();}).catch(err=>{console.error("Dashboard startup failed:",err);const m=$("pfMessage");if(m)pfNotice("Dashboard startup failed: "+(err.message||err),true);});
 </script>
 </body>
 </html>
