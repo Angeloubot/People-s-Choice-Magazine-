@@ -207,7 +207,58 @@ label,button{font-weight:800}
 </div>
 </div>
 <div id="pfStudioPanel" class="hidden">
-<p class="help">Add page images and text to create a browsable digital edition. You can also add a cover image above.</p>
+<p class="help">Build a designed magazine with reusable layouts, full typography controls and articles imported directly from your newsroom.</p>
+<style>
+#pfDesigner{display:grid;grid-template-columns:minmax(220px,290px) minmax(0,1fr);gap:16px;margin:18px 0}
+#pfDesigner .pf-side,#pfDesigner .pf-work{background:#f7f7f9;border:1px solid #e4e4e7;border-radius:14px;padding:14px;min-width:0}
+#pfTemplateGallery{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pf-template{border:1px solid #ddd;background:white;border-radius:10px;padding:8px;text-align:left;cursor:pointer}
+.pf-template.active{outline:2px solid #e7549b;border-color:#e7549b}
+.pf-template-art{height:88px;border-radius:6px;margin-bottom:7px;overflow:hidden;padding:8px;background:#222;color:#fff;font-family:Georgia,serif}
+.pf-template-art b{display:block;font-size:14px;line-height:1.05}.pf-template-art span{display:block;font-size:8px;margin-top:5px}
+#pfArticlePicker{max-height:260px;overflow:auto}.pf-article-option{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #e5e5e5;font-size:13px}
+#pfCanvasWrap{background:#dedee3;border-radius:12px;padding:14px;overflow:auto;min-height:380px}
+#pfDesignCanvas{width:min(100%,620px);min-height:650px;margin:auto;background:white;box-shadow:0 4px 22px #0002;padding:38px 34px;color:#171717;font-family:Georgia,serif;position:relative;overflow:hidden}
+#pfDesignCanvas .pf-canvas-title{font-size:38px;line-height:1.04;font-weight:800;margin:18px 0;outline:1px dashed transparent;cursor:text}
+#pfDesignCanvas .pf-canvas-title:focus,#pfDesignCanvas .pf-canvas-body:focus{outline:1px dashed #e7549b}
+#pfDesignCanvas .pf-canvas-image{width:100%;max-height:260px;object-fit:cover;margin:12px 0}
+#pfDesignCanvas .pf-canvas-body{font-size:16px;line-height:1.65;white-space:pre-wrap;outline:1px dashed transparent;cursor:text}
+#pfDesignCanvas .pf-canvas-kicker{font:700 11px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#e7549b}
+.pf-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.pf-controls label{font-size:12px}
+.pf-controls input,.pf-controls select{width:100%;min-width:0}.pf-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+@media(max-width:760px){#pfDesigner{grid-template-columns:1fr}#pfDesignCanvas{min-height:540px;padding:24px 20px}#pfDesignCanvas .pf-canvas-title{font-size:30px}}
+</style>
+<div id="pfDesigner">
+ <aside class="pf-side">
+  <h3>Templates & Inspiration</h3><p class="help">Choose an original starter layout. You can change every style afterwards.</p>
+  <div id="pfTemplateGallery">
+   <button type="button" class="pf-template active" data-template="editorial"><div class="pf-template-art" style="background:#171717"><b>THE<br>EDITORIAL</b><span>FEATURE · CULTURE · PEOPLE</span></div><strong>Editorial</strong></button>
+   <button type="button" class="pf-template" data-template="bold"><div class="pf-template-art" style="background:#e7549b;color:#171717"><b>LOUD<br>STORIES.</b><span>THE CULTURE ISSUE</span></div><strong>Bold & modern</strong></button>
+   <button type="button" class="pf-template" data-template="minimal"><div class="pf-template-art" style="background:#f2eee7;color:#171717"><b>THE<br>JOURNAL</b><span>LONG-FORM STORIES</span></div><strong>Minimal</strong></button>
+   <button type="button" class="pf-template" data-template="music"><div class="pf-template-art" style="background:#25233b"><b>SOUND<br>CHECK</b><span>MUSIC · ARTISTS · CULTURE</span></div><strong>Music feature</strong></button>
+  </div>
+  <hr><h3>Import Articles</h3><p class="help">Select any newsroom articles. They become editable pages in this edition.</p>
+  <input id="pfArticleSearch" type="search" placeholder="Search articles…">
+  <div id="pfArticlePicker"><p class="help">Loading articles…</p></div>
+  <button type="button" id="pfImportArticles">Add selected articles</button>
+  <div id="pfImportMessage" class="help" aria-live="polite"></div>
+ </aside>
+ <section class="pf-work">
+  <h3>Design Canvas</h3><p class="help">Select a page below, then click its headline or story text to edit directly. Use the controls to change typography and colours.</p>
+  <div class="pf-toolbar"><button type="button" class="secondary" id="pfPrevPage">Previous page</button><button type="button" class="secondary" id="pfNextPage">Next page</button><span id="pfCanvasPageLabel" class="help">Page 1</span></div>
+  <div id="pfCanvasWrap"><article id="pfDesignCanvas"><div class="pf-canvas-kicker" id="pfCanvasKicker" data-pf-element="kicker">PEOPLE · CULTURE · NEWS</div><h1 class="pf-canvas-title" id="pfCanvasTitle" data-pf-element="title" contenteditable="true">Your magazine headline</h1><img id="pfCanvasImage" data-pf-element="image" class="pf-canvas-image hidden" alt="Magazine page image"><div class="pf-canvas-body" id="pfCanvasBody" data-pf-element="body" contenteditable="true">Choose a template or import an article to begin designing your magazine page.</div><p id="pfCanvasByline" data-pf-element="byline" class="help"></p></article></div>
+  <div class="pf-controls">
+   <label>Headline font<select id="pfFont"><option>Georgia</option><option>Arial</option><option>Helvetica</option><option>Trebuchet MS</option><option>Times New Roman</option><option>Verdana</option><option>Palatino Linotype</option><option>Courier New</option></select></label>
+   <label>Headline size (px)<input id="pfFontSize" type="number" min="16" max="80" value="38"></label>
+   <label>Headline colour<input id="pfTextColour" type="color" value="#171717"></label>
+   <label>Page background<input id="pfPageColour" type="color" value="#ffffff"></label>
+   <label>Text alignment<select id="pfAlignment"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></label>
+   <label>Accent colour<input id="pfAccentColour" type="color" value="#e7549b"></label>
+  </div>
+  <div class="pf-toolbar"><button type="button" id="pfApplyDesign">Apply styling</button><button type="button" class="secondary" id="pfSavePageEdits">Save page edits</button></div>
+  <h3>Edition pages</h3><div id="pfPageDrafts" class="help">No pages added yet.</div>
+ </section>
+</div>
 <div class="grid">
 <div class="full"><label>Page heading</label><input id="pfPageTitle" placeholder="Page heading"></div>
 <div class="full"><label>Page image</label><input id="pfPageImageFile" type="file" accept="image/*"></div>
@@ -2353,7 +2404,7 @@ const designStudioMarkup=`
 .ds-controls label{display:block;margin-top:12px}.ds-controls input[type=range]{padding:0;margin:8px 0 4px}.ds-controls input[type=color]{height:42px}
 .ds-preview-area{min-width:0}.ds-preview-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .ds-frame{border:1px solid #ccc;border-radius:12px;overflow:auto;background:#fff;min-height:400px;max-height:75vh}
-.ds-sample{font-family:Arial;min-height:480px}.ds-sample header{display:flex;justify-content:space-between;align-items:center}.ds-sample nav{padding:12px;background:#111;color:white}.ds-sample .hero{padding:40px 24px}.ds-sample .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:20px}.ds-sample article{padding:16px;border:1px solid #ddd;border-radius:8px}.ds-sample-article-headline{margin:10px 0;color:#171717;font-size:20px;font-weight:700}.ds-sample button{margin-top:12px}
+.ds-sample{font-family:Arial;min-height:480px}.ds-sample header{display::flex;justify-content:space-between;align-items:center}.ds-sample nav{padding:12px;background:#111;color:white}.ds-sample .hero{padding:40px 24px}.ds-sample .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:20px}.ds-sample article{padding:16px;border:1px solid #ddd;border-radius:8px}.ds-sample-article-headline{margin:10px 0;color:#171717;font-size:20px;font-weight:700}.ds-sample button{margin-top:12px}
 @media(max-width:850px){.ds-wrap{grid-template-columns:1fr}.ds-controls{max-height:none}.ds-frame{max-height:65vh}.ds-sample .cards{grid-template-columns:1fr}}
 </style>
 <h2>Design Studio</h2><p class="help">Fine-tune the look using a preview. These settings are saved separately and do not replace your article, chart, video, or Supabase code.</p>
@@ -2392,11 +2443,10 @@ const designStudioMarkup=`
 <label>Article links and accent colour <input type="color" id="dsArticleAccent" value="#e7549b"></label>
 <label>Article headline weight <select id="dsArticleHeadlineBold"><option value="700">Bold</option><option value="400">Normal</option></select></label>
 </details><button type="button" id="dsSave">Save Design Settings</button><button type="button" id="dsReset" class="secondary">Reset preview controls</button><div id="dsMessage" class="notice hidden"></div>
-<hr><h3>Import HTML template (preview only)</h3><p class="help">Choose a downloaded HTML file to preview it safely.</div><div class="ds-preview-area"><div class="ds-preview-top"><strong>Live Preview</strong><small id="dsPreviewLabel">Desktop · 1200px</small></div><div class="ds-frame" id="dsFrame"><div class="ds-sample" id="dsSample"><div class="ds-sample-topbar">Your Voice. Your Stories. Your Choice.</div><header><strong>PEOPLE'S CHOICE</strong><span>Magazine</span></header><nav>HOME　NEWS　ENTERTAINMENT　MUSIC</nav><section class="hero"><small>FEATURED STORY</small><h1 id="dsPreviewHeadline">Stories that matter</h1><p>Discover the latest stories, music, culture and people.</p><button>Read Story</button></section><div class="cards"><article><h2>Latest Stories</h2><h3 class="ds-sample-article-headline">Example article headline</h3><p>Explore recent news and features.</p></article><article><h2>Top 10 Music Chart</h2><p>Discover this week's trending music.</p></article><article><h2>Creators' Corner</h2><p>Meet creators and watch their work.</p></article></div></div></div><iframe id="dsImportedFrame" class="hidden" title="Imported HTML preview" sandbox="" style="width:100%;height:65vh;border:0"></iframe></div></div>`;
+<hr><h3>Import HTML template (preview only)</h3><p class="help">Choose a downloaded HTML file to preview it safely. It is not automatically applied to the public website.</p><input type="file" id="dsImport" accept=".html,.htm,text/html"><div id="dsImportInfo" class="help"></div><button id="dsSaveImported" class="secondary" disabled>Save imported template in settings</button>
+</div><div class="ds-preview-area"><div class="ds-preview-top"><strong>Live Preview</strong><small id="dsPreviewLabel">Desktop · 1200px</small></div><div class="ds-frame" id="dsFrame"><div class="ds-sample" id="dsSample"><div class="ds-sample-topbar">Your Voice. Your Stories. Your Choice.</div><header><strong>PEOPLE'S CHOICE</strong><span>Magazine</span></header><nav>HOME　NEWS　ENTERTAINMENT　MUSIC</nav><section class="hero"><small>FEATURED STORY</small><h1 id="dsPreviewHeadline">Stories that matter</h1><p>Discover the latest stories, music, culture and people.</p><button>Read Story</button></section><div class="cards"><article><h2>Latest Stories</h2><h3 class="ds-sample-article-headline">Example article headline</h3><p>Explore recent news and features.</p></article><article><h2>Top 10 Music Chart</h2><p>Discover this week's trending music.</p></article><article><h2>Creators' Corner</h2><p>Meet creators and watch their work.</p></article></div></div></div><iframe id="dsImportedFrame" class="hidden" title="Imported HTML preview" sandbox="" style="width:100%;height:65vh;border:0"></iframe></div></div>`;
 $('tab-design').innerHTML=designStudioMarkup;
-
 const dsIds=['dsPrimary','dsDark','dsBg','dsCard','dsText','dsHeadline','dsBorder','dsFont','dsHeadlineSize','dsBodySize','dsNavSize','dsRadius','dsWidth','dsSpace','dsGap'];
-
 function dsDefaults(){return{dsPrimary:settings.ds_primary||settings.theme_primary||'#e7549b',dsDark:settings.ds_dark||settings.theme_dark||'#171717',dsBg:settings.ds_bg||settings.theme_background||'#f5f5f5',dsCard:settings.ds_card||'#ffffff',dsText:settings.ds_text||settings.theme_text||'#171717',dsHeadline:settings.ds_headline||settings.theme_text||'#171717',dsBorder:settings.ds_border||'#dddddd',dsFont:settings.ds_font||settings.font_family||'Arial',dsHeadlineSize:settings.ds_headline_size||38,dsBodySize:settings.ds_body_size||16,dsNavSize:settings.ds_nav_size||14,dsRadius:settings.ds_radius||10,dsWidth:settings.ds_width||1200,dsSpace:settings.ds_space||24,dsGap:settings.ds_gap||12}}
 
 function dsUpdate(){
@@ -2420,47 +2470,47 @@ function dsUpdate(){
   sample.querySelector('header').style.color='#fff';
   sample.querySelector('nav').style.background=v.dsDark;
   sample.querySelector('nav').style.fontSize=v.dsNavSize+'px';
-  sample.querySelector('.hero').style.background=v.dsCard;
-  sample.querySelector('.hero').style.padding=v.dsSpace+'px';
-  sample.querySelector('h1').style.color=v.dsHeadline;
-  sample.querySelector('h1').style.fontSize=v.dsHeadlineSize+'px';
-  sample.querySelectorAll('p').forEach(p=>p.style.fontSize=v.dsBodySize+'px');
-  sample.querySelectorAll('article').forEach(a=>{
-    a.style.background=v.dsCard;
-    a.style.borderColor=v.dsBorder;
-    a.style.borderRadius=v.dsRadius+'px';
-  });
-  sample.querySelectorAll('button').forEach(b=>b.style.background=v.dsPrimary);
-  sample.querySelector('.cards').style.gap=v.dsGap+'px';
-  sample.querySelector('.cards').style.padding=v.dsSpace+'px';
-  sample.style.maxWidth=v.dsWidth+'px';
-  sample.style.margin='auto';
+sample.querySelector('.hero').style.background=v.dsCard;
+sample.querySelector('.hero').style.padding=v.dsSpace+'px';
+sample.querySelector('h1').style.color=v.dsHeadline;
+sample.querySelector('h1').style.fontSize=v.dsHeadlineSize+'px';
+sample.querySelectorAll('p').forEach(p=>p.style.fontSize=v.dsBodySize+'px');
+sample.querySelectorAll('article').forEach(a=>{
+  a.style.background=v.dsCard;
+  a.style.borderColor=v.dsBorder;
+  a.style.borderRadius=v.dsRadius+'px';
+});
+sample.querySelectorAll('button').forEach(b=>b.style.background=v.dsPrimary);
+sample.querySelector('.cards').style.gap=v.dsGap+'px';
+sample.querySelector('.cards').style.padding=v.dsSpace+'px';
+sample.style.maxWidth=v.dsWidth+'px';
+sample.style.margin='auto';
 
-  const outputIds={
-    dsHeadlineSize:'dsHeadlineOut',
-    dsBodySize:'dsBodyOut',
-    dsNavSize:'dsNavOut',
-    dsRadius:'dsRadiusOut',
-    dsWidth:'dsWidthOut',
-    dsSpace:'dsSpaceOut',
-    dsGap:'dsGapOut'
-  };
+const outputIds={
+  dsHeadlineSize:'dsHeadlineOut',
+  dsBodySize:'dsBodyOut',
+  dsNavSize:'dsNavOut',
+  dsRadius:'dsRadiusOut',
+  dsWidth:'dsWidthOut',
+  dsSpace:'dsSpaceOut',
+  dsGap:'dsGapOut'
+};
 
-  Object.entries(outputIds).forEach(([id,out])=>
-    $(out).textContent=$(id).value+'px'
-  );
+Object.entries(outputIds).forEach(([id,out])=>
+  $(out).textContent=$(id).value+'px'
+);
 
-  let width=Number($('dsCustomWidth').value)||1200;
-  const device=$('dsDevice').value;
+let width=Number($('dsCustomWidth').value)||1200;
+const device=$('dsDevice').value;
 
-  if(device==='phone')width=390;
-  else if(device==='tablet')width=768;
-  else if(device==='desktop')width=1200;
+if(device==='phone')width=390;
+else if(device==='tablet')width=768;
+else if(device==='desktop')width=1200;
 
-  $('dsCustomWidth').value=width;
-  $('dsFrame').style.width='100%';
-  $('dsSample').style.width=Math.min(width,$('dsFrame').clientWidth||width)+'px';
-  $('dsPreviewLabel').textContent=device+' · '+width+'px';
+$('dsCustomWidth').value=width;
+$('dsFrame').style.width='100%';
+$('dsSample').style.width=Math.min(width,$('dsFrame').clientWidth||width)+'px';
+$('dsPreviewLabel').textContent=device+' · '+width+'px';
 }
 
 dsIds.forEach(id=>$(id).addEventListener('input',dsUpdate));
@@ -2643,17 +2693,10 @@ $('dsImportedFrame').classList.add('hidden');
 
 /* MAGAZINE PORTFOLIO MANAGEMENT */
 let pfPages=[],pfEditId=null,pfExistingCover=null;
-
 function pfNotice(message,bad=false){msg("pfMessage",message,bad);}
-
-function pfMode(mode){
-  $("pfUploadPanel").classList.toggle("hidden",mode!=="upload");
-  $("pfStudioPanel").classList.toggle("hidden",mode!=="studio");
-}
-
+function pfMode(mode){$("pfUploadPanel").classList.toggle("hidden",mode!=="upload");$("pfStudioPanel").classList.toggle("hidden",mode!=="studio");}
 $("pfUploadMode").onclick=()=>pfMode("upload");
 $("pfStudioMode").onclick=()=>pfMode("studio");
-
 async function pfUpload(file,folder){
   if(!file) return "";
   const f=file.type&&file.type.startsWith("image/")?await compressImageFile(file):file;
@@ -2662,293 +2705,136 @@ async function pfUpload(file,folder){
   if(error)throw error;
   return db.storage.from("magazine-portfolio").getPublicUrl(data.path).data.publicUrl;
 }
-
 function pfRenderPages(){
   const box=$("pfPageDrafts");
-  if(!pfPages.length){
-    box.textContent="No pages added yet.";
-    return;
-  }
-
+  if(!pfPages.length){box.textContent="No pages added yet.";pfRenderDesignCanvas();return;}
   box.innerHTML="";
   pfPages.forEach((page,index)=>{
-    const item=document.createElement("div");
-    item.className="panel";
-    item.style.margin="10px 0";
-
-    const heading=document.createElement("strong");
-    heading.textContent=(index+1)+". "+(page.title||"Untitled page");
-    item.append(heading);
-
-    if(page.image_url){
-      const im=document.createElement("img");
-      im.src=page.image_url;
-      im.alt="Page preview";
-      im.style.cssText="display:block;max-width:180px;max-height:140px;margin:8px 0;object-fit:contain";
-      item.append(im);
-    }
-
-    if(page.body){
-      const body=document.createElement("p");
-      body.textContent=page.body;
-      item.append(body);
-    }
-
-    const controls=document.createElement("div");
-    controls.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
-
-    const up=document.createElement("button");
-    up.type="button";
-    up.className="secondary";
-    up.textContent="Move up";
-    up.disabled=index===0;
-    up.onclick=()=>{
-      [pfPages[index-1],pfPages[index]]=[pfPages[index],pfPages[index-1]];
-      pfRenderPages();
-    };
-
-    const down=document.createElement("button");
-    down.type="button";
-    down.className="secondary";
-    down.textContent="Move down";
-    down.disabled=index===pfPages.length-1;
-    down.onclick=()=>{
-      [pfPages[index+1],pfPages[index]]=[pfPages[index],pfPages[index+1]];
-      pfRenderPages();
-    };
-
-    const remove=document.createElement("button");
-    remove.type="button";
-    remove.className="secondary";
-    remove.textContent="Remove";
-    remove.onclick=()=>{
-      pfPages.splice(index,1);
-      pfRenderPages();
-    };
-
-    controls.append(up,down,remove);
-    item.append(controls);
-    box.append(item);
+    const item=document.createElement("div");item.className="panel";item.style.margin="10px 0";
+    const heading=document.createElement("strong");heading.textContent=(index+1)+". "+(page.title||"Untitled page");item.append(heading);
+    if(page.image_url){const im=document.createElement("img");im.src=page.image_url;im.alt="Page preview";im.style.cssText="display:block;max-width:180px;max-height:140px;margin:8px 0;object-fit:contain";item.append(im);}
+    if(page.body){const body=document.createElement("p");body.textContent=page.body;item.append(body);}
+    const controls=document.createElement("div");controls.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
+    const up=document.createElement("button");up.type="button";up.className="secondary";up.textContent="Move up";up.disabled=index===0;up.onclick=()=>{[pfPages[index-1],pfPages[index]]=[pfPages[index],pfPages[index-1]];pfRenderPages();};
+    const down=document.createElement("button");down.type="button";down.className="secondary";down.textContent="Move down";down.disabled=index===pfPages.length-1;down.onclick=()=>{[pfPages[index+1],pfPages[index]]=[pfPages[index],pfPages[index+1]];pfRenderPages();};
+    const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="Remove";remove.onclick=()=>{pfPages.splice(index,1);pfCurrentPage=Math.min(pfCurrentPage,Math.max(0,pfPages.length-1));pfRenderPages();};
+    controls.append(up,down,remove);item.append(controls);box.append(item);
   });
+  pfRenderDesignCanvas();
 }
-
 $("pfAddPage").onclick=async()=>{
   try{
-    const file=$("pfPageImageFile").files[0];
-    let image=$("pfPageImageUrl").value.trim();
-
+    const file=$("pfPageImageFile").files[0];let image=$("pfPageImageUrl").value.trim();
     if(file)image=await pfUpload(file,"pages");
     if(image&&!validUrl(image))throw Error("Enter a valid page image URL.");
-
-    pfPages.push({
-      title:$("pfPageTitle").value.trim(),
-      image_url:image,
-      body:$("pfPageBody").value.trim()
-    });
-
-    $("pfPageTitle").value="";
-    $("pfPageImageFile").value="";
-    $("pfPageImageUrl").value="";
-    $("pfPageBody").value="";
-
-    pfRenderPages();
-    pfNotice("Page added.");
-  }catch(err){
-    pfNotice("Could not add page: "+(err.message||err),true);
-  }
+    pfPages.push({title:$("pfPageTitle").value.trim(),image_url:image,body:$("pfPageBody").value.trim()});pfCurrentPage=pfPages.length-1;
+    $("pfPageTitle").value="";$("pfPageImageFile").value="";$("pfPageImageUrl").value="";$("pfPageBody").value="";
+    pfRenderPages();pfNotice("Page added.");
+  }catch(err){pfNotice("Could not add page: "+(err.message||err),true);}
 };
-
 function pfReset(){
-  pfEditId=null;
-  pfExistingCover=null;
-  pfPages=[];
-
+  pfEditId=null;pfExistingCover=null;pfPages=[];pfCurrentPage=0;
   ["pfTitle","pfSubtitle","pfLocation","pfDate","pfCoverUrl","pfPageTitle","pfPageImageUrl","pfPageBody"].forEach(id=>$(id).value="");
   ["pfCoverFile","pfPdfFile","pfPageFiles","pfPageImageFile"].forEach(id=>$(id).value="");
-
-  $("pfFeatured").checked=false;
-  $("pfSave").textContent="Save edition as draft";
-  pfRenderPages();
+  $("pfFeatured").checked=false;$("pfSave").textContent="Save edition as draft";pfRenderPages();
 }
-
 $("pfReset").onclick=pfReset;
-
 $("pfSave").onclick=async()=>{
   try{
     if(currentRole!=="admin")throw Error("Administrator permission required.");
-
-    const title=$("pfTitle").value.trim();
-    if(!title)throw Error("Enter an edition title.");
-
+    const title=$("pfTitle").value.trim();if(!title)throw Error("Enter an edition title.");
+    pfSavePageSnapshot();
     pfNotice("Saving edition…");
-
     let cover=$("pfCoverUrl").value.trim()||pfExistingCover||"";
-    const coverFile=$("pfCoverFile").files[0];
-
-    if(coverFile)cover=await pfUpload(coverFile,"covers");
+    const coverFile=$("pfCoverFile").files[0];if(coverFile)cover=await pfUpload(coverFile,"covers");
     if(cover&&!validUrl(cover))throw Error("Enter a valid cover image URL.");
-
-    const pdfFile=$("pfPdfFile").files[0];
-    let pdfUrl="";
-
-    if(pdfFile){
-      if(pdfFile.type!=="application/pdf"&&!pdfFile.name.toLowerCase().endsWith(".pdf"))throw Error("Please select a PDF file.");
-      pdfUrl=await pfUpload(pdfFile,"pdfs");
-    }
-
+    const pdfFile=$("pfPdfFile").files[0];let pdfUrl="";
+    if(pdfFile){if(pdfFile.type!=="application/pdf"&&!pdfFile.name.toLowerCase().endsWith(".pdf"))throw Error("Please select a PDF file.");pdfUrl=await pfUpload(pdfFile,"pdfs");}
     const extraFiles=Array.from($("pfPageFiles").files||[]);
     const pages=pfPages.slice();
-
-    for(const file of extraFiles){
-      pages.push({
-        title:file.name.replace(/\.[^.]+$/, ""),
-        image_url:await pfUpload(file,"pages"),
-        body:""
-      });
-    }
-
-    const payload={
-      title,
-      subtitle:$("pfSubtitle").value.trim(),
-      location:$("pfLocation").value.trim(),
-      issue_date:$("pfDate").value||null,
-      cover_url:cover,
-      source_type:pdfUrl?"pdf":"pages",
-      source_pdf_url:pdfUrl||null,
-      pages,
-      status:"draft",
-      is_featured:$("pfFeatured").checked,
-      updated_at:new Date().toISOString()
-    };
-
+    for(const file of extraFiles)pages.push({title:file.name.replace(/\.[^.]+$/, ""),image_url:await pfUpload(file,"pages"),body:""});
+    const payload={title,subtitle:$("pfSubtitle").value.trim(),location:$("pfLocation").value.trim(),issue_date:$("pfDate").value||null,cover_url:cover,source_type:pdfUrl?"pdf":"studio",source_pdf_url:pdfUrl||null,pages,status:"draft",is_featured:$("pfFeatured").checked,updated_at:new Date().toISOString()};
     let result;
-
-    if(pfEditId){
-      result=await db.from("portfolio_editions").update(payload).eq("id",pfEditId);
-    }else{
-      result=await db.from("portfolio_editions").insert(payload);
-    }
-
+    if(pfEditId)result=await db.from("portfolio_editions").update(payload).eq("id",pfEditId);
+    else result=await db.from("portfolio_editions").insert(payload);
     if(result.error)throw result.error;
-
-    pfNotice("Edition saved as draft.");
-    pfReset();
-    await pfLoadEditions();
-
-  }catch(err){
-    pfNotice("Save failed: "+(err.message||err),true);
-  }
+    pfNotice("Edition saved as draft.");pfReset();await pfLoadEditions();
+  }catch(err){pfNotice("Save failed: "+(err.message||err),true);}
 };
-
 async function pfLoadEditions(){
-  const box=$("pfEditionList");
-  box.textContent="Loading editions…";
-
+  const box=$("pfEditionList");box.textContent="Loading editions…";
   const {data,error}=await db.from("portfolio_editions").select("*").order("issue_date",{ascending:false});
-
-  if(error){
-    box.textContent="Could not load editions: "+error.message;
-    return;
-  }
-
+  if(error){box.textContent="Could not load editions: "+error.message;return;}
   box.innerHTML="";
-
-  if(!data||!data.length){
-    box.textContent="No editions have been saved yet.";
-    return;
-  }
-
+  if(!data||!data.length){box.textContent="No editions have been saved yet.";return;}
   data.forEach(edition=>{
-    const card=document.createElement("div");
-    card.className="panel";
-    card.style.margin="10px 0";
-
-    const h=document.createElement("h3");
-    h.textContent=edition.title||"Untitled edition";
-    card.append(h);
-
-    const detail=document.createElement("p");
-    detail.textContent=(edition.issue_date||"No date")+" · "+(edition.status||"draft");
-    card.append(detail);
-
-    const actions=document.createElement("div");
-    actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
-
-    const edit=document.createElement("button");
-    edit.type="button";
-    edit.className="secondary";
-    edit.textContent="Edit";
-
-    edit.onclick=()=>{
-      pfReset();
-      pfEditId=edition.id;
-      pfExistingCover=edition.cover_url||"";
-
-      $("pfTitle").value=edition.title||"";
-      $("pfSubtitle").value=edition.subtitle||"";
-      $("pfLocation").value=edition.location||"";
-      $("pfDate").value=edition.issue_date||"";
-      $("pfCoverUrl").value=edition.cover_url||"";
-      $("pfFeatured").checked=!!edition.is_featured;
-
-      pfPages=Array.isArray(edition.pages)?edition.pages:[];
-      pfRenderPages();
-
-      $("pfSave").textContent="Update edition (draft)";
-      pfMode("upload");
-      switchTab("portfolio");
-      window.scrollTo({top:0,behavior:"smooth"});
+    const card=document.createElement("div");card.className="panel";card.style.margin="10px 0";
+    const h=document.createElement("h3");h.textContent=edition.title||"Untitled edition";card.append(h);
+    const detail=document.createElement("p");detail.textContent=(edition.issue_date||"No date")+" · "+(edition.status||"draft");card.append(detail);
+    const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
+    const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="Edit";edit.onclick=()=>{
+      pfReset();pfEditId=edition.id;pfExistingCover=edition.cover_url||"";
+      $("pfTitle").value=edition.title||"";$("pfSubtitle").value=edition.subtitle||"";$("pfLocation").value=edition.location||"";$("pfDate").value=edition.issue_date||"";$("pfCoverUrl").value=edition.cover_url||"";$("pfFeatured").checked=!!edition.is_featured;pfPages=Array.isArray(edition.pages)?edition.pages:[];pfCurrentPage=0;pfRenderPages();$("pfSave").textContent="Update edition (draft)";pfMode("upload");switchTab("portfolio");window.scrollTo({top:0,behavior:"smooth"});
     };
-
-    const toggle=document.createElement("button");
-    toggle.type="button";
-    toggle.className="secondary";
-    toggle.textContent=edition.status==="published"?"Unpublish":"Publish";
-
-    toggle.onclick=async()=>{
-      const next=edition.status==="published"?"draft":"published";
-
-      const {error:e}=await db.from("portfolio_editions").update({
-        status:next,
-        updated_at:new Date().toISOString()
-      }).eq("id",edition.id);
-
-      if(e){
-        pfNotice("Status update failed: "+e.message,true);
-        return;
-      }
-
-      pfNotice("Edition "+next+".");
-      pfLoadEditions();
-    };
-
-    const del=document.createElement("button");
-    del.type="button";
-    del.className="secondary";
-    del.textContent="Delete";
-
-    del.onclick=async()=>{
-      if(!confirm("Delete this edition? This will remove its database record."))return;
-
-      const {error:e}=await db.from("portfolio_editions").delete().eq("id",edition.id);
-
-      if(e){
-        pfNotice("Delete failed: "+e.message,true);
-        return;
-      }
-
-      pfNotice("Edition deleted.");
-      pfLoadEditions();
-    };
-
-    actions.append(edit,toggle,del);
-    card.append(actions);
-    box.append(card);
+    const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary";toggle.textContent=edition.status==="published"?"Unpublish":"Publish";toggle.onclick=async()=>{const next=edition.status==="published"?"draft":"published";const {error:e}=await db.from("portfolio_editions").update({status:next,updated_at:new Date().toISOString()}).eq("id",edition.id);if(e){pfNotice("Status update failed: "+e.message,true);return;}pfNotice("Edition "+next+".");pfLoadEditions();};
+    const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="Delete";del.onclick=async()=>{if(!confirm("Delete this edition? This will remove its database record."))return;const {error:e}=await db.from("portfolio_editions").delete().eq("id",edition.id);if(e){pfNotice("Delete failed: "+e.message,true);return;}pfNotice("Edition deleted.");pfLoadEditions();};
+    actions.append(edit,toggle,del);card.append(actions);box.append(card);
   });
 }
+let pfCurrentPage=0,pfCurrentTemplate="editorial";
+const pfTemplateStyles={
+ editorial:{bg:"#ffffff",text:"#171717",accent:"#e7549b",font:"Georgia",size:38,align:"left",kicker:"PEOPLE · CULTURE · NEWS"},
+ bold:{bg:"#171717",text:"#ffffff",accent:"#e7549b",font:"Arial",size:44,align:"left",kicker:"THE CULTURE ISSUE"},
+ minimal:{bg:"#f2eee7",text:"#242424",accent:"#9a7655",font:"Palatino Linotype",size:36,align:"left",kicker:"THE JOURNAL"},
+ music:{bg:"#25233b",text:"#ffffff",accent:"#f0bd57",font:"Trebuchet MS",size:42,align:"center",kicker:"MUSIC · ARTISTS · CULTURE"}
+};
+function pfApplyTemplate(name){
+ pfCurrentTemplate=name;const t=pfTemplateStyles[name]||pfTemplateStyles.editorial;
+ document.querySelectorAll(".pf-template").forEach(b=>b.classList.toggle("active",b.dataset.template===name));
+ $("pfFont").value=t.font;$("pfFontSize").value=t.size;$("pfTextColour").value=t.text;$("pfPageColour").value=t.bg;$("pfAccentColour").value=t.accent;$("pfAlignment").value=t.align;
+ pfApplyDesign();
+}
+function pfApplyDesign(){
+ const canvas=$("pfDesignCanvas");canvas.style.background=$("pfPageColour").value;canvas.style.color=$("pfTextColour").value;canvas.style.fontFamily=$("pfFont").value;canvas.style.textAlign=$("pfAlignment").value;
+ $("pfCanvasTitle").style.fontFamily=$("pfFont").value;$("pfCanvasTitle").style.fontSize=Math.max(16,Math.min(80,Number($("pfFontSize").value)||38))+"px";$("pfCanvasTitle").style.color=$("pfTextColour").value;
+ $("pfCanvasKicker").style.color=$("pfAccentColour").value;
+}
+function pfRenderDesignCanvas(){
+ const page=pfPages[pfCurrentPage];$("pfCanvasPageLabel").textContent=pfPages.length?`Page ${pfCurrentPage+1} of ${pfPages.length}`:"Page preview";
+ if(!page){$("pfCanvasTitle").textContent="Your magazine headline";$("pfCanvasBody").textContent="Choose a template or import an article to begin designing your magazine page.";$("pfCanvasImage").classList.add("hidden");$("pfCanvasByline").textContent="";return;}
+ $("pfCanvasTitle").textContent=page.title||"Untitled page";$("pfCanvasBody").textContent=page.body||page.excerpt||"";
+ if(page.image_url){$("pfCanvasImage").src=page.image_url;$("pfCanvasImage").classList.remove("hidden");}else $("pfCanvasImage").classList.add("hidden");
+ $("pfCanvasByline").textContent=page.byline?"By "+page.byline:"";
+ if(page.design){if(Array.isArray(page.design.order)){const canvas=$("pfDesignCanvas");page.design.order.forEach(key=>{const el=canvas.querySelector(`[data-pf-element="${key}"]`);if(el)canvas.append(el);});}$("pfPageColour").value=page.design.bg||"#ffffff";$("pfTextColour").value=page.design.text||"#171717";$("pfAccentColour").value=page.design.accent||"#e7549b";$("pfFont").value=page.design.font||"Georgia";$("pfFontSize").value=page.design.size||38;$("pfAlignment").value=page.design.align||"left";}
+ pfApplyDesign();
+}
+document.querySelectorAll(".pf-template").forEach(b=>b.addEventListener("click",()=>pfApplyTemplate(b.dataset.template)));
+["pfApplyDesign"].forEach(id=>$(id).addEventListener("click",()=>{pfApplyDesign();pfSaveCurrentPageDesign();}));
+function pfSaveCurrentPageDesign(){const page=pfPages[pfCurrentPage];if(!page)return;page.design={bg:$("pfPageColour").value,text:$("pfTextColour").value,accent:$("pfAccentColour").value,font:$("pfFont").value,size:Number($("pfFontSize").value)||38,align:$("pfAlignment").value,order:Array.from($("pfDesignCanvas").querySelectorAll("[data-pf-element]")).map(el=>el.dataset.pfElement)};}
+$("pfSavePageEdits").onclick=()=>{const page=pfPages[pfCurrentPage];if(!page){pfNotice("Add or import a page first.",true);return;}page.title=$("pfCanvasTitle").textContent.trim();page.body=$("pfCanvasBody").textContent.trim();pfSaveCurrentPageDesign();pfRenderPages();pfNotice("Page edits saved to this edition draft.");};
+$("pfPrevPage").onclick=()=>{if(pfCurrentPage>0){pfSavePageSnapshot();pfCurrentPage--;pfRenderDesignCanvas();}};
+$("pfNextPage").onclick=()=>{if(pfCurrentPage<pfPages.length-1){pfSavePageSnapshot();pfCurrentPage++;pfRenderDesignCanvas();}};
+function pfSavePageSnapshot(){const p=pfPages[pfCurrentPage];if(!p)return;p.title=$("pfCanvasTitle").textContent.trim();p.body=$("pfCanvasBody").textContent.trim();pfSaveCurrentPageDesign();}
+let pfDraggedElement=null;
+$("pfDesignCanvas").querySelectorAll("[data-pf-element]").forEach(el=>{
+ el.draggable=true;el.title="Drag to rearrange this element · click text to edit";
+ el.addEventListener("dragstart",()=>{pfDraggedElement=el;el.style.opacity=".45";});
+ el.addEventListener("dragend",()=>{el.style.opacity="";pfSaveCurrentPageDesign();});
+ el.addEventListener("dragover",e=>e.preventDefault());
+ el.addEventListener("drop",e=>{e.preventDefault();if(!pfDraggedElement||pfDraggedElement===el)return;const r=el.getBoundingClientRect();const after=e.clientY>r.top+r.height/2;el.parentNode.insertBefore(pfDraggedElement,after?el.nextSibling:el);pfSaveCurrentPageDesign();});
+});
+function pfRenderArticlePicker(){const box=$("pfArticlePicker"),q=$("pfArticleSearch").value.trim().toLowerCase();box.innerHTML="";const found=articles.filter(a=>[a.title,a.excerpt,a.category,a.section].join(" ").toLowerCase().includes(q));if(!found.length){box.textContent="No matching articles.";return;}found.forEach(a=>{const row=document.createElement("label");row.className="pf-article-option";const check=document.createElement("input");check.type="checkbox";check.value=a.id;check.dataset.article="1";const text=document.createElement("span");text.textContent=(a.status||"draft").toUpperCase()+" · "+(a.title||"Untitled article");row.append(check,text);box.append(row);});}
+$("pfArticleSearch").addEventListener("input",pfRenderArticlePicker);
+$("pfImportArticles").onclick=()=>{const ids=Array.from($("pfArticlePicker").querySelectorAll('input[data-article]:checked')).map(x=>x.value);if(!ids.length){$("pfImportMessage").textContent="Select at least one article.";return;}let added=0;ids.forEach(id=>{const a=articles.find(x=>String(x.id)===String(id));if(!a||pfPages.some(p=>p.article_id===a.id))return;pfPages.push({article_id:a.id,title:a.title||"Untitled article",excerpt:a.excerpt||"",body:a.content||a.excerpt||"",image_url:a.image_url||"",byline:a.journalist_name||a.author_name||a.journalist||"",category:a.category||a.section||"",design:{...pfTemplateStyles[pfCurrentTemplate]}});added++;});pfCurrentPage=Math.max(0,pfPages.length-1);pfRenderPages();$("pfImportMessage").textContent=added+" article page(s) added to this edition draft.";$("pfArticlePicker").querySelectorAll('input[data-article]').forEach(x=>x.checked=false);};
+const pfOriginalLoadArticles=loadArticles;
+loadArticles=async function(){await pfOriginalLoadArticles();pfRenderArticlePicker();};
+$("pfCanvasTitle").addEventListener("input",()=>{const p=pfPages[pfCurrentPage];if(p)p.title=$("pfCanvasTitle").textContent;});
+$("pfCanvasBody").addEventListener("input",()=>{const p=pfPages[pfCurrentPage];if(p)p.body=$("pfCanvasBody").textContent;});
+const pfOriginalReset=pfReset;
+pfReset=function(){pfOriginalReset();pfCurrentPage=0;pfRenderArticlePicker();pfRenderDesignCanvas();};
+$("pfDate").value=new Date().toISOString().slice(0,10);pfRenderPages();pfRenderArticlePicker();
 
-$("pfDate").value=new Date().toISOString().slice(0,10);
-pfRenderPages();
+
 
 startDashboard();
 </script>
