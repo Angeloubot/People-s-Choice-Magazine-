@@ -2030,16 +2030,20 @@ initialiseHomepage().catch(err=>{
 });
 
 // MAGAZINE PORTFOLIO NAVIGATION
-const portfolioSection = document.getElementById("portfolio");
+document.addEventListener("click", function(event) {
+  const link = event.target.closest('#main-nav a');
+  if (!link) return;
 
-document.querySelectorAll("#main-nav a").forEach(link => {
-  link.addEventListener("click", () => {
-    if (link.getAttribute("href") === "#portfolio") {
-      portfolioSection.classList.add("portfolio-active");
-    } else {
-      portfolioSection.classList.remove("portfolio-active");
-    }
-  });
+  const portfolio = document.getElementById("portfolio");
+  if (!portfolio) return;
+
+  if (link.getAttribute("href") === "#portfolio") {
+    event.preventDefault();
+    portfolio.classList.add("portfolio-active");
+    portfolio.scrollIntoView({behavior:"smooth"});
+  } else {
+    portfolio.classList.remove("portfolio-active");
+  }
 });
 
 </script>
