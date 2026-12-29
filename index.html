@@ -2027,7 +2027,21 @@ initialiseHomepage().catch(err=>{
     "Some homepage content could not be loaded."  
   );  
   
-});  
-  
-</script>  </body>  
-</html>  
+});
+
+// MAGAZINE PORTFOLIO NAVIGATION
+const portfolioSection = document.getElementById("portfolio");
+
+document.querySelectorAll("#main-nav a").forEach(link => {
+  link.addEventListener("click", () => {
+    if (link.getAttribute("href") === "#portfolio") {
+      portfolioSection.classList.add("portfolio-active");
+    } else {
+      portfolioSection.classList.remove("portfolio-active");
+    }
+  });
+});
+
+</script>
+</body>
+</html> 
