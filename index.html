@@ -1992,25 +1992,31 @@ $("portfolio-reader-close").onclick=closePortfolio;$("portfolio-prev").onclick=(
 document.addEventListener("keydown",e=>{if(!$("portfolio-reader").classList.contains("open"))return;if(e.key==="Escape")closePortfolio();if(e.key==="ArrowLeft")portfolioFlip?.flipPrev();if(e.key==="ArrowRight")portfolioFlip?.flipNext();});
 /* HOMEPAGE INITIALISATION */  
   
-async function initialiseHomepage() {  
-  
-  await loadSiteSettings();  
-  
-  await Promise.all([  
-  
-    loadBanners(),  
-  
-    loadArticles(),  
-  
-    loadPortfolio(),  
-  
-    loadMusicChart(),  
-  
-    initialiseChartAuth()  
-  
-  ]);  
-  
-}  
+async function initialiseHomepage() {
+
+  await Promise.allSettled([
+
+    loadSiteSettings(),
+
+    loadBanners(),
+
+    loadArticles(),
+
+    loadPortfolio(),
+
+    loadMusicChart(),
+
+    initialiseChartAuth()
+
+  ]);
+
+}
+
+initialiseHomepage().catch(err => {
+
+  console.error("Homepage initialisation:", err);
+
+});
   
 initialiseHomepage().catch(err=>{  
   
