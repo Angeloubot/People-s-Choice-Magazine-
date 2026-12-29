@@ -183,7 +183,45 @@ label,button{font-weight:800}
 <button data-tab="chart">Top 10 Chart</button>
 <button data-tab="articles">Articles</button>
 <button data-tab="newspaper">Newspaper Studio</button>
+<button data-tab="portfolio">Magazine Portfolio Studio</button>
 </div>
+
+<section class="panel tab" id="tab-portfolio">
+<h2>Magazine Portfolio Studio</h2>
+<p class="help">Create magazine editions, upload a PDF or build a digital edition from page images and text. Saved editions can be published to the public Magazine Portfolio.</p>
+<p id="pfMessage" class="hidden" role="status"></p>
+<div class="actions" style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+<button type="button" id="pfUploadMode" class="secondary">Upload PDF / Images</button>
+<button type="button" id="pfStudioMode" class="secondary">Build Edition</button>
+</div>
+<div id="pfUploadPanel">
+<div class="grid">
+<div class="full"><label>Edition title</label><input id="pfTitle" placeholder="e.g. December 2026 Issue"></div>
+<div class="full"><label>Subtitle / description</label><input id="pfSubtitle" placeholder="A short description"></div>
+<div><label>Location</label><input id="pfLocation" placeholder="Bulawayo, Zimbabwe"></div>
+<div><label>Issue date</label><input id="pfDate" type="date"></div>
+<div class="full"><label>Cover image (optional)</label><input id="pfCoverFile" type="file" accept="image/*"></div>
+<div class="full"><label>Or existing cover image URL</label><input id="pfCoverUrl" type="url" placeholder="https://..."></div>
+<div class="full"><label>Full magazine PDF</label><input id="pfPdfFile" type="file" accept="application/pdf,.pdf"></div>
+<div class="full"><label>Extra page images (optional, select multiple)</label><input id="pfPageFiles" type="file" accept="image/*" multiple></div>
+</div>
+</div>
+<div id="pfStudioPanel" class="hidden">
+<p class="help">Add page images and text to create a browsable digital edition. You can also add a cover image above.</p>
+<div class="grid">
+<div class="full"><label>Page heading</label><input id="pfPageTitle" placeholder="Page heading"></div>
+<div class="full"><label>Page image</label><input id="pfPageImageFile" type="file" accept="image/*"></div>
+<div class="full"><label>Or page image URL</label><input id="pfPageImageUrl" type="url" placeholder="https://..."></div>
+<div class="full"><label>Page text / caption</label><textarea id="pfPageBody" rows="4" placeholder="Write the page text or caption..."></textarea></div>
+<div class="full"><button type="button" id="pfAddPage">Add page</button></div>
+</div>
+<h3>Edition pages</h3><div id="pfPageDrafts" class="help">No pages added yet.</div>
+</div>
+<div class="check" style="margin:16px 0"><input id="pfFeatured" type="checkbox"><label for="pfFeatured">Feature this edition</label></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="pfSave">Save edition as draft</button><button type="button" id="pfReset" class="secondary">Clear form</button></div>
+<hr style="margin:24px 0">
+<h3>Saved editions</h3><div id="pfEditionList">Saved editions will appear here.</div>
+</section>
 
 <section class="panel tab active" id="tab-website">
 <h2>Visual Website Builder</h2>
@@ -574,6 +612,7 @@ function switchTab(name){
 document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));
 document.querySelectorAll("#adminNav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));
 if(name==="analytics"&&typeof loadAnalytics==="function")loadAnalytics();
+if(name==="portfolio"&&currentRole==="admin"&&typeof pfLoadEditions==="function")pfLoadEditions();
 }
 $("adminNav").addEventListener("click",e=>{
 const b=e.target.closest("[data-tab]");
@@ -717,7 +756,8 @@ $("loginForm").onsubmit=async e=>{
 
         msg.textContent="Login successful. Checking administrator profile...";
 
-        await startDashboard();
+        await 
+startDashboard();
 
     } catch(err) {
         msg.textContent="DASHBOARD ERROR: "+(err.message||String(err));
@@ -2352,10 +2392,11 @@ const designStudioMarkup=`
 <label>Article links and accent colour <input type="color" id="dsArticleAccent" value="#e7549b"></label>
 <label>Article headline weight <select id="dsArticleHeadlineBold"><option value="700">Bold</option><option value="400">Normal</option></select></label>
 </details><button type="button" id="dsSave">Save Design Settings</button><button type="button" id="dsReset" class="secondary">Reset preview controls</button><div id="dsMessage" class="notice hidden"></div>
-<hr><h3>Import HTML template (preview only)</h3><p class="help">Choose a downloaded HTML file to preview it safely. It is not automatically applied to the public website.</p><input type="file" id="dsImport" accept=".html,.htm,text/html"><div id="dsImportInfo" class="help"></div><button id="dsSaveImported" class="secondary" disabled>Save imported template in settings</button>
-</div><div class="ds-preview-area"><div class="ds-preview-top"><strong>Live Preview</strong><small id="dsPreviewLabel">Desktop · 1200px</small></div><div class="ds-frame" id="dsFrame"><div class="ds-sample" id="dsSample"><div class="ds-sample-topbar">Your Voice. Your Stories. Your Choice.</div><header><strong>PEOPLE'S CHOICE</strong><span>Magazine</span></header><nav>HOME　NEWS　ENTERTAINMENT　MUSIC</nav><section class="hero"><small>FEATURED STORY</small><h1 id="dsPreviewHeadline">Stories that matter</h1><p>Discover the latest stories, music, culture and people.</p><button>Read Story</button></section><div class="cards"><article><h2>Latest Stories</h2><h3 class="ds-sample-article-headline">Example article headline</h3><p>Explore recent news and features.</p></article><article><h2>Top 10 Music Chart</h2><p>Discover this week's trending music.</p></article><article><h2>Creators' Corner</h2><p>Meet creators and watch their work.</p></article></div></div></div><iframe id="dsImportedFrame" class="hidden" title="Imported HTML preview" sandbox="" style="width:100%;height:65vh;border:0"></iframe></div></div>`;
+<hr><h3>Import HTML template (preview only)</h3><p class="help">Choose a downloaded HTML file to preview it safely.</div><div class="ds-preview-area"><div class="ds-preview-top"><strong>Live Preview</strong><small id="dsPreviewLabel">Desktop · 1200px</small></div><div class="ds-frame" id="dsFrame"><div class="ds-sample" id="dsSample"><div class="ds-sample-topbar">Your Voice. Your Stories. Your Choice.</div><header><strong>PEOPLE'S CHOICE</strong><span>Magazine</span></header><nav>HOME　NEWS　ENTERTAINMENT　MUSIC</nav><section class="hero"><small>FEATURED STORY</small><h1 id="dsPreviewHeadline">Stories that matter</h1><p>Discover the latest stories, music, culture and people.</p><button>Read Story</button></section><div class="cards"><article><h2>Latest Stories</h2><h3 class="ds-sample-article-headline">Example article headline</h3><p>Explore recent news and features.</p></article><article><h2>Top 10 Music Chart</h2><p>Discover this week's trending music.</p></article><article><h2>Creators' Corner</h2><p>Meet creators and watch their work.</p></article></div></div></div><iframe id="dsImportedFrame" class="hidden" title="Imported HTML preview" sandbox="" style="width:100%;height:65vh;border:0"></iframe></div></div>`;
 $('tab-design').innerHTML=designStudioMarkup;
+
 const dsIds=['dsPrimary','dsDark','dsBg','dsCard','dsText','dsHeadline','dsBorder','dsFont','dsHeadlineSize','dsBodySize','dsNavSize','dsRadius','dsWidth','dsSpace','dsGap'];
+
 function dsDefaults(){return{dsPrimary:settings.ds_primary||settings.theme_primary||'#e7549b',dsDark:settings.ds_dark||settings.theme_dark||'#171717',dsBg:settings.ds_bg||settings.theme_background||'#f5f5f5',dsCard:settings.ds_card||'#ffffff',dsText:settings.ds_text||settings.theme_text||'#171717',dsHeadline:settings.ds_headline||settings.theme_text||'#171717',dsBorder:settings.ds_border||'#dddddd',dsFont:settings.ds_font||settings.font_family||'Arial',dsHeadlineSize:settings.ds_headline_size||38,dsBodySize:settings.ds_body_size||16,dsNavSize:settings.ds_nav_size||14,dsRadius:settings.ds_radius||10,dsWidth:settings.ds_width||1200,dsSpace:settings.ds_space||24,dsGap:settings.ds_gap||12}}
 
 function dsUpdate(){
@@ -2379,47 +2420,47 @@ function dsUpdate(){
   sample.querySelector('header').style.color='#fff';
   sample.querySelector('nav').style.background=v.dsDark;
   sample.querySelector('nav').style.fontSize=v.dsNavSize+'px';
-sample.querySelector('.hero').style.background=v.dsCard;
-sample.querySelector('.hero').style.padding=v.dsSpace+'px';
-sample.querySelector('h1').style.color=v.dsHeadline;
-sample.querySelector('h1').style.fontSize=v.dsHeadlineSize+'px';
-sample.querySelectorAll('p').forEach(p=>p.style.fontSize=v.dsBodySize+'px');
-sample.querySelectorAll('article').forEach(a=>{
-  a.style.background=v.dsCard;
-  a.style.borderColor=v.dsBorder;
-  a.style.borderRadius=v.dsRadius+'px';
-});
-sample.querySelectorAll('button').forEach(b=>b.style.background=v.dsPrimary);
-sample.querySelector('.cards').style.gap=v.dsGap+'px';
-sample.querySelector('.cards').style.padding=v.dsSpace+'px';
-sample.style.maxWidth=v.dsWidth+'px';
-sample.style.margin='auto';
+  sample.querySelector('.hero').style.background=v.dsCard;
+  sample.querySelector('.hero').style.padding=v.dsSpace+'px';
+  sample.querySelector('h1').style.color=v.dsHeadline;
+  sample.querySelector('h1').style.fontSize=v.dsHeadlineSize+'px';
+  sample.querySelectorAll('p').forEach(p=>p.style.fontSize=v.dsBodySize+'px');
+  sample.querySelectorAll('article').forEach(a=>{
+    a.style.background=v.dsCard;
+    a.style.borderColor=v.dsBorder;
+    a.style.borderRadius=v.dsRadius+'px';
+  });
+  sample.querySelectorAll('button').forEach(b=>b.style.background=v.dsPrimary);
+  sample.querySelector('.cards').style.gap=v.dsGap+'px';
+  sample.querySelector('.cards').style.padding=v.dsSpace+'px';
+  sample.style.maxWidth=v.dsWidth+'px';
+  sample.style.margin='auto';
 
-const outputIds={
-  dsHeadlineSize:'dsHeadlineOut',
-  dsBodySize:'dsBodyOut',
-  dsNavSize:'dsNavOut',
-  dsRadius:'dsRadiusOut',
-  dsWidth:'dsWidthOut',
-  dsSpace:'dsSpaceOut',
-  dsGap:'dsGapOut'
-};
+  const outputIds={
+    dsHeadlineSize:'dsHeadlineOut',
+    dsBodySize:'dsBodyOut',
+    dsNavSize:'dsNavOut',
+    dsRadius:'dsRadiusOut',
+    dsWidth:'dsWidthOut',
+    dsSpace:'dsSpaceOut',
+    dsGap:'dsGapOut'
+  };
 
-Object.entries(outputIds).forEach(([id,out])=>
-  $(out).textContent=$(id).value+'px'
-);
+  Object.entries(outputIds).forEach(([id,out])=>
+    $(out).textContent=$(id).value+'px'
+  );
 
-let width=Number($('dsCustomWidth').value)||1200;
-const device=$('dsDevice').value;
+  let width=Number($('dsCustomWidth').value)||1200;
+  const device=$('dsDevice').value;
 
-if(device==='phone')width=390;
-else if(device==='tablet')width=768;
-else if(device==='desktop')width=1200;
+  if(device==='phone')width=390;
+  else if(device==='tablet')width=768;
+  else if(device==='desktop')width=1200;
 
-$('dsCustomWidth').value=width;
-$('dsFrame').style.width='100%';
-$('dsSample').style.width=Math.min(width,$('dsFrame').clientWidth||width)+'px';
-$('dsPreviewLabel').textContent=device+' · '+width+'px';
+  $('dsCustomWidth').value=width;
+  $('dsFrame').style.width='100%';
+  $('dsSample').style.width=Math.min(width,$('dsFrame').clientWidth||width)+'px';
+  $('dsPreviewLabel').textContent=device+' · '+width+'px';
 }
 
 dsIds.forEach(id=>$(id).addEventListener('input',dsUpdate));
@@ -2599,6 +2640,315 @@ $('dsSaveImported').onclick=async()=>{
 
 $('dsSample').classList.remove('hidden');
 $('dsImportedFrame').classList.add('hidden');
+
+/* MAGAZINE PORTFOLIO MANAGEMENT */
+let pfPages=[],pfEditId=null,pfExistingCover=null;
+
+function pfNotice(message,bad=false){msg("pfMessage",message,bad);}
+
+function pfMode(mode){
+  $("pfUploadPanel").classList.toggle("hidden",mode!=="upload");
+  $("pfStudioPanel").classList.toggle("hidden",mode!=="studio");
+}
+
+$("pfUploadMode").onclick=()=>pfMode("upload");
+$("pfStudioMode").onclick=()=>pfMode("studio");
+
+async function pfUpload(file,folder){
+  if(!file) return "";
+  const f=file.type&&file.type.startsWith("image/")?await compressImageFile(file):file;
+  const path=folder+"/"+Date.now()+"-"+fileName(f.name||"upload");
+  const {data,error}=await db.storage.from("magazine-portfolio").upload(path,f,{upsert:false,contentType:f.type||undefined});
+  if(error)throw error;
+  return db.storage.from("magazine-portfolio").getPublicUrl(data.path).data.publicUrl;
+}
+
+function pfRenderPages(){
+  const box=$("pfPageDrafts");
+  if(!pfPages.length){
+    box.textContent="No pages added yet.";
+    return;
+  }
+
+  box.innerHTML="";
+  pfPages.forEach((page,index)=>{
+    const item=document.createElement("div");
+    item.className="panel";
+    item.style.margin="10px 0";
+
+    const heading=document.createElement("strong");
+    heading.textContent=(index+1)+". "+(page.title||"Untitled page");
+    item.append(heading);
+
+    if(page.image_url){
+      const im=document.createElement("img");
+      im.src=page.image_url;
+      im.alt="Page preview";
+      im.style.cssText="display:block;max-width:180px;max-height:140px;margin:8px 0;object-fit:contain";
+      item.append(im);
+    }
+
+    if(page.body){
+      const body=document.createElement("p");
+      body.textContent=page.body;
+      item.append(body);
+    }
+
+    const controls=document.createElement("div");
+    controls.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
+
+    const up=document.createElement("button");
+    up.type="button";
+    up.className="secondary";
+    up.textContent="Move up";
+    up.disabled=index===0;
+    up.onclick=()=>{
+      [pfPages[index-1],pfPages[index]]=[pfPages[index],pfPages[index-1]];
+      pfRenderPages();
+    };
+
+    const down=document.createElement("button");
+    down.type="button";
+    down.className="secondary";
+    down.textContent="Move down";
+    down.disabled=index===pfPages.length-1;
+    down.onclick=()=>{
+      [pfPages[index+1],pfPages[index]]=[pfPages[index],pfPages[index+1]];
+      pfRenderPages();
+    };
+
+    const remove=document.createElement("button");
+    remove.type="button";
+    remove.className="secondary";
+    remove.textContent="Remove";
+    remove.onclick=()=>{
+      pfPages.splice(index,1);
+      pfRenderPages();
+    };
+
+    controls.append(up,down,remove);
+    item.append(controls);
+    box.append(item);
+  });
+}
+
+$("pfAddPage").onclick=async()=>{
+  try{
+    const file=$("pfPageImageFile").files[0];
+    let image=$("pfPageImageUrl").value.trim();
+
+    if(file)image=await pfUpload(file,"pages");
+    if(image&&!validUrl(image))throw Error("Enter a valid page image URL.");
+
+    pfPages.push({
+      title:$("pfPageTitle").value.trim(),
+      image_url:image,
+      body:$("pfPageBody").value.trim()
+    });
+
+    $("pfPageTitle").value="";
+    $("pfPageImageFile").value="";
+    $("pfPageImageUrl").value="";
+    $("pfPageBody").value="";
+
+    pfRenderPages();
+    pfNotice("Page added.");
+  }catch(err){
+    pfNotice("Could not add page: "+(err.message||err),true);
+  }
+};
+
+function pfReset(){
+  pfEditId=null;
+  pfExistingCover=null;
+  pfPages=[];
+
+  ["pfTitle","pfSubtitle","pfLocation","pfDate","pfCoverUrl","pfPageTitle","pfPageImageUrl","pfPageBody"].forEach(id=>$(id).value="");
+  ["pfCoverFile","pfPdfFile","pfPageFiles","pfPageImageFile"].forEach(id=>$(id).value="");
+
+  $("pfFeatured").checked=false;
+  $("pfSave").textContent="Save edition as draft";
+  pfRenderPages();
+}
+
+$("pfReset").onclick=pfReset;
+
+$("pfSave").onclick=async()=>{
+  try{
+    if(currentRole!=="admin")throw Error("Administrator permission required.");
+
+    const title=$("pfTitle").value.trim();
+    if(!title)throw Error("Enter an edition title.");
+
+    pfNotice("Saving edition…");
+
+    let cover=$("pfCoverUrl").value.trim()||pfExistingCover||"";
+    const coverFile=$("pfCoverFile").files[0];
+
+    if(coverFile)cover=await pfUpload(coverFile,"covers");
+    if(cover&&!validUrl(cover))throw Error("Enter a valid cover image URL.");
+
+    const pdfFile=$("pfPdfFile").files[0];
+    let pdfUrl="";
+
+    if(pdfFile){
+      if(pdfFile.type!=="application/pdf"&&!pdfFile.name.toLowerCase().endsWith(".pdf"))throw Error("Please select a PDF file.");
+      pdfUrl=await pfUpload(pdfFile,"pdfs");
+    }
+
+    const extraFiles=Array.from($("pfPageFiles").files||[]);
+    const pages=pfPages.slice();
+
+    for(const file of extraFiles){
+      pages.push({
+        title:file.name.replace(/\.[^.]+$/, ""),
+        image_url:await pfUpload(file,"pages"),
+        body:""
+      });
+    }
+
+    const payload={
+      title,
+      subtitle:$("pfSubtitle").value.trim(),
+      location:$("pfLocation").value.trim(),
+      issue_date:$("pfDate").value||null,
+      cover_url:cover,
+      source_type:pdfUrl?"pdf":"pages",
+      source_pdf_url:pdfUrl||null,
+      pages,
+      status:"draft",
+      is_featured:$("pfFeatured").checked,
+      updated_at:new Date().toISOString()
+    };
+
+    let result;
+
+    if(pfEditId){
+      result=await db.from("portfolio_editions").update(payload).eq("id",pfEditId);
+    }else{
+      result=await db.from("portfolio_editions").insert(payload);
+    }
+
+    if(result.error)throw result.error;
+
+    pfNotice("Edition saved as draft.");
+    pfReset();
+    await pfLoadEditions();
+
+  }catch(err){
+    pfNotice("Save failed: "+(err.message||err),true);
+  }
+};
+
+async function pfLoadEditions(){
+  const box=$("pfEditionList");
+  box.textContent="Loading editions…";
+
+  const {data,error}=await db.from("portfolio_editions").select("*").order("issue_date",{ascending:false});
+
+  if(error){
+    box.textContent="Could not load editions: "+error.message;
+    return;
+  }
+
+  box.innerHTML="";
+
+  if(!data||!data.length){
+    box.textContent="No editions have been saved yet.";
+    return;
+  }
+
+  data.forEach(edition=>{
+    const card=document.createElement("div");
+    card.className="panel";
+    card.style.margin="10px 0";
+
+    const h=document.createElement("h3");
+    h.textContent=edition.title||"Untitled edition";
+    card.append(h);
+
+    const detail=document.createElement("p");
+    detail.textContent=(edition.issue_date||"No date")+" · "+(edition.status||"draft");
+    card.append(detail);
+
+    const actions=document.createElement("div");
+    actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
+
+    const edit=document.createElement("button");
+    edit.type="button";
+    edit.className="secondary";
+    edit.textContent="Edit";
+
+    edit.onclick=()=>{
+      pfReset();
+      pfEditId=edition.id;
+      pfExistingCover=edition.cover_url||"";
+
+      $("pfTitle").value=edition.title||"";
+      $("pfSubtitle").value=edition.subtitle||"";
+      $("pfLocation").value=edition.location||"";
+      $("pfDate").value=edition.issue_date||"";
+      $("pfCoverUrl").value=edition.cover_url||"";
+      $("pfFeatured").checked=!!edition.is_featured;
+
+      pfPages=Array.isArray(edition.pages)?edition.pages:[];
+      pfRenderPages();
+
+      $("pfSave").textContent="Update edition (draft)";
+      pfMode("upload");
+      switchTab("portfolio");
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+
+    const toggle=document.createElement("button");
+    toggle.type="button";
+    toggle.className="secondary";
+    toggle.textContent=edition.status==="published"?"Unpublish":"Publish";
+
+    toggle.onclick=async()=>{
+      const next=edition.status==="published"?"draft":"published";
+
+      const {error:e}=await db.from("portfolio_editions").update({
+        status:next,
+        updated_at:new Date().toISOString()
+      }).eq("id",edition.id);
+
+      if(e){
+        pfNotice("Status update failed: "+e.message,true);
+        return;
+      }
+
+      pfNotice("Edition "+next+".");
+      pfLoadEditions();
+    };
+
+    const del=document.createElement("button");
+    del.type="button";
+    del.className="secondary";
+    del.textContent="Delete";
+
+    del.onclick=async()=>{
+      if(!confirm("Delete this edition? This will remove its database record."))return;
+
+      const {error:e}=await db.from("portfolio_editions").delete().eq("id",edition.id);
+
+      if(e){
+        pfNotice("Delete failed: "+e.message,true);
+        return;
+      }
+
+      pfNotice("Edition deleted.");
+      pfLoadEditions();
+    };
+
+    actions.append(edit,toggle,del);
+    card.append(actions);
+    box.append(card);
+  });
+}
+
+$("pfDate").value=new Date().toISOString().slice(0,10);
+pfRenderPages();
 
 startDashboard();
 </script>
